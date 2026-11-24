@@ -1,0 +1,42 @@
+# Compiled Java (the "blue" .class files the IDE greys or hides)
+*.class
+bin/
+out/
+target/
+build/
+
+# IDE / editor / workspace files
+.vscode/
+*.code-workspace
+.idea/
+*.iml
+nbproject/private/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Planning pack (reference only, not part of the submission)
+SDAMS-Planning-Pack.pdf
+docs/plan/
+
+# Generated / local-only files
+~$*.docx
+exports/
+tools/lib/
+*.log
+
+# Agent / AI tooling (local only, never pushed)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+AGENTS.md
+.cursor/
+.aider*
+.copilot/
+
+# Eclipse: keep .project, .classpath and the two shared prefs files only
+.settings/*
+!.settings/org.eclipse.jdt.core.prefs
+!.settings/org.eclipse.core.resources.prefs
+.metadata/
