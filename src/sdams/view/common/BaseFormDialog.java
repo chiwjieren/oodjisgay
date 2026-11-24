@@ -1,0 +1,88 @@
+package sdams.view.common;
+
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dialog;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JDialog;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+import sdams.exception.SdamsException;
+import sdams.exception.ValidationException;
+
+/**
+ * Standard Add/Edit dialog: fields in two columns, red errors, Cancel and Save.
+ * A subclass adds its fields and writes onSave().
+ *
+ * @author Player H
+ */
+public abstract class BaseFormDialog { // OOP: abstract class
+
+    private final Component parent;
+    private final String title;
+    private final JPanel formPanel = new JPanel(new GridLayout(0, 2, Theme.PADDING, Theme.SMALL_GAP));
+    private final ErrorLabels errorLabels = new ErrorLabels();
+    private JDialog dialog; // OOP: composition - this form has a JDialog window
+    private boolean saved = false;
+
+    /** Remembers the parent screen and the title. */
+    protected BaseFormDialog(Component parent, String title) {
+        this.parent = parent;
+        this.title = title;
+        formPanel.setOpaque(false);
+    }
+
+    /** Validates and saves through a service. Throw ValidationException for a bad field. */
+    protected abstract void onSave() throws SdamsException;
+
+    /** Adds a labelled field with its own error label. */
+    protected void addField(String label, JComponent field) {
+        formPanel.add(UiHelper.fieldBlock(label, field, errorLabels.create(label)));
+    }
+
+    /** Shows the dialog and waits until it closes. Returns true if the user saved. */
+    public boolean open() {
+        dialog = new JDialog(SwingUtilities.getWindowAncestor(parent), title,
+                Dialog.ModalityType.APPLICATION_MODAL);
+        JPanel content = new JPanel(new BorderLayout(0, Theme.GAP));
+        content.setBackground(Theme.SURFACE);
+        content.setBorder(BorderFactory.createEmptyBorder(Theme.PADDING, Theme.PADDING, Theme.PADDING, Theme.PADDING));
+        content.add(UiHelper.title(title), BorderLayout.NORTH);
+        content.add(formPanel, BorderLayout.CENTER);
+        content.add(buildButtons(), BorderLayout.SOUTH);
+        dialog.add(content);
+        dialog.pack();
+        dialog.setLocationRelativeTo(parent);
+        dialog.setVisible(true); // blocks until the dialog closes
+        return saved;
+    }
+
+    private JPanel buildButtons() {
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, Theme.GAP, 0));
+        buttons.setOpaque(false);
+        JButton cancelButton = Theme.plainButton("Cancel");
+        JButton saveButton = Theme.primaryButton("Save");
+        cancelButton.addActionListener(e -> dialog.dispose());
+        saveButton.addActionListener(e -> save());
+        buttons.add(cancelButton);
+        buttons.add(saveButton);
+        return buttons;
+    }
+
+    private void save() {
+        errorLabels.clear();
+        try {
+            onSave(); // OOP: polymorphism - each dialog saves its own record
+            saved = true;
+            dialog.dispose();
+        } catch (ValidationException e) {
+            errorLabels.show(dialog, e);
+        } catch (SdamsException e) {
+            UiHelper.showError(dialog, e.getMessage());
+        }
+    }
+}

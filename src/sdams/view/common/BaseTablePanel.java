@@ -1,0 +1,152 @@
+package sdams.view.common;
+
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.util.List;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
+import sdams.exception.SdamsException;
+import sdams.util.Constants;
+
+/**
+ * Standard screen: title, search bar, table and buttons.
+ * A subclass gives the columns and rows and adds its own buttons.
+ *
+ * @author Player H
+ */
+public abstract class BaseTablePanel extends JPanel implements Refreshable { // OOP: abstract class
+
+    private final DefaultTableModel tableModel;
+    private final JTable table;
+    private final JTextField searchField = new JTextField(Theme.SEARCH_COLUMNS);
+    private final JPanel filterBar = new JPanel(new FlowLayout(FlowLayout.LEFT, Theme.GAP, 0));
+    private final JPanel buttonBar = new JPanel(new FlowLayout(FlowLayout.LEFT, Theme.GAP, 0));
+    private final JLabel countLabel = new JLabel();
+    private final String itemName;
+
+    /** Builds the layout. itemName is used in "Showing 5 students". */
+    protected BaseTablePanel(String title, String subtitle, String[] columnNames, String itemName) {
+        super(new BorderLayout(0, Theme.GAP));
+        this.itemName = itemName;
+        UiHelper.pagePadding(this);
+
+        // Cells can't be typed in; editing is done in dialogs
+        tableModel = new DefaultTableModel(columnNames, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        table = new JTable(tableModel);
+        table.setRowHeight(Theme.TABLE_ROW_HEIGHT);
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.setRowSorter(new TableRowSorter<>(tableModel)); // EXTRA: click-to-sort tables
+
+        add(buildTop(title, subtitle), BorderLayout.NORTH);
+        add(new JScrollPane(table), BorderLayout.CENTER);
+        add(buildBottom(), BorderLayout.SOUTH);
+    }
+
+    /** Returns the table rows that match the lower-case keyword. */
+    protected abstract List<String[]> loadRows(String keyword) throws SdamsException;
+
+    /** Called by Clear. Subclasses reset their own filters here. */
+    protected void clearFilters() {
+    }
+
+    // OOP: template method - the steps are fixed, loadRows() differs per screen
+    @Override
+    public void refresh() {
+        try {
+            List<String[]> rows = loadRows(searchField.getText().trim().toLowerCase());
+            tableModel.setRowCount(0);
+            for (String[] row : rows) {
+                tableModel.addRow(row);
+            }
+            countLabel.setText("Showing " + rows.size() + " " + itemName);
+        } catch (SdamsException e) {
+            UiHelper.showError(this, e.getMessage());
+        }
+    }
+
+    /** Adds a labelled filter (e.g. a role combo box) next to the search box. */
+    protected void addFilter(String label, JComponent component) {
+        JPanel block = new JPanel(new GridLayout(2, 1));
+        block.setOpaque(false);
+        block.add(UiHelper.fieldLabel(label));
+        block.add(component);
+        // Insert before the Clear button, which is always last
+        filterBar.add(block, filterBar.getComponentCount() - 1);
+    }
+
+    /** Adds a button to the bar under the table. */
+    protected JButton addButton(JButton button) {
+        buttonBar.add(button);
+        return button;
+    }
+
+    /** Returns the ID (first column) of the selected row, or null if nothing is selected. */
+    protected String getSelectedId() {
+        int viewRow = table.getSelectedRow();
+        if (viewRow < 0) {
+            UiHelper.showError(this, Constants.MSG_SELECT_ROW);
+            return null;
+        }
+        // The table may be sorted, so convert to the model's row number
+        int modelRow = table.convertRowIndexToModel(viewRow);
+        return (String) tableModel.getValueAt(modelRow, 0);
+    }
+
+    private JPanel buildTop(String title, String subtitle) {
+        JPanel top = new JPanel(new BorderLayout(0, Theme.GAP));
+        top.setOpaque(false);
+        top.add(UiHelper.heading(title, subtitle), BorderLayout.NORTH);
+
+        filterBar.setOpaque(false);
+        JPanel searchBlock = new JPanel(new GridLayout(2, 1));
+        searchBlock.setOpaque(false);
+        searchBlock.add(UiHelper.fieldLabel("Search"));
+        searchBlock.add(searchField);
+        filterBar.add(searchBlock);
+        JButton clearButton = Theme.plainButton("Clear");
+        clearButton.addActionListener(e -> clearAll());
+        filterBar.add(clearButton);
+        top.add(filterBar, BorderLayout.CENTER);
+
+        // Search while typing
+        searchField.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyReleased(KeyEvent e) {
+                refresh();
+            }
+        });
+        return top;
+    }
+
+    private JPanel buildBottom() {
+        JPanel bottom = new JPanel(new BorderLayout());
+        bottom.setOpaque(false);
+        buttonBar.setOpaque(false);
+        countLabel.setForeground(Theme.MUTED_TEXT);
+        bottom.add(buttonBar, BorderLayout.WEST);
+        bottom.add(countLabel, BorderLayout.EAST);
+        return bottom;
+    }
+
+    private void clearAll() {
+        searchField.setText("");
+        clearFilters();
+        refresh();
+    }
+}

@@ -1,0 +1,41 @@
+package sdams.view.common;
+
+import java.awt.Component;
+import java.util.HashMap;
+import java.util.Map;
+import javax.swing.JLabel;
+import sdams.exception.ValidationException;
+
+/**
+ * The red error labels of one form, found by field name.
+ *
+ * @author Player H
+ */
+public class ErrorLabels {
+
+    private final Map<String, JLabel> labels = new HashMap<>(); // OOP: collections
+
+    /** Makes the error label for a field. */
+    public JLabel create(String fieldName) {
+        JLabel label = UiHelper.errorLabel();
+        labels.put(fieldName, label);
+        return label;
+    }
+
+    /** Empties every error label. */
+    public void clear() {
+        for (JLabel label : labels.values()) {
+            label.setText(" ");
+        }
+    }
+
+    /** Shows the message under its field, or in a message box if the form has no such field. */
+    public void show(Component parent, ValidationException e) {
+        JLabel label = labels.get(e.getFieldName());
+        if (label != null) {
+            label.setText(e.getMessage());
+        } else {
+            UiHelper.showError(parent, e.getMessage());
+        }
+    }
+}

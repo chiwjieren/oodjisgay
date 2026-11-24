@@ -1,0 +1,133 @@
+package sdams.service;
+
+import java.util.ArrayList;
+import java.util.List;
+import sdams.exception.FileFormatException;
+import sdams.exception.SdamsException;
+import sdams.exception.ValidationException;
+import sdams.model.User;
+import sdams.model.UserFactory;
+import sdams.model.enums.Role;
+import sdams.model.enums.UserStatus;
+import sdams.util.Constants;
+import sdams.util.FileHandler;
+import sdams.util.PasswordHasher;
+import sdams.util.Validator;
+
+/**
+ * Creates, updates and finds users in users.txt.
+ *
+ * @author Player H
+ */
+public class UserService extends BaseService<User> { // OOP: inheritance
+
+    /** Uses users.txt and the U prefix. */
+    public UserService(FileHandler fileHandler) {
+        super(fileHandler, Constants.USERS_FILE, Constants.USER_PREFIX);
+    }
+
+    @Override
+    protected User parseLine(String[] parts) throws FileFormatException {
+        return UserFactory.fromFileLine(parts);
+    }
+
+    /** Validates the form values and saves a new user. */
+    public User addUser(Role role, String fullName, String username, String password, String email,
+            String phone, UserStatus status, String extra) throws SdamsException {
+        String cleanName = Validator.requireName(Constants.FIELD_FULL_NAME, fullName);
+        String cleanUsername = Validator.requireUsername(Constants.FIELD_USERNAME, username);
+        Validator.requirePassword(Constants.FIELD_PASSWORD, password);
+        String cleanEmail = Validator.requireEmail(Constants.FIELD_EMAIL, email);
+        String cleanPhone = Validator.requirePhone(Constants.FIELD_PHONE, phone);
+        checkRoleFields(role, status, extra);
+        if (findByUsername(cleanUsername) != null) {
+            throw new ValidationException(Constants.FIELD_USERNAME, Constants.MSG_USERNAME_TAKEN);
+        }
+        User user = UserFactory.create(role, nextId(), cleanUsername, PasswordHasher.hash(password),
+                cleanName, cleanEmail, cleanPhone, status, extra);
+        add(user);
+        return user;
+    }
+
+    /** Saves changes made in an edit dialog. Username and password stay the same. */
+    public void updateUser(String id, Role role, String fullName, String email, String phone,
+            UserStatus status, String extra) throws SdamsException {
+        User oldUser = findById(id);
+        String cleanName = Validator.requireName(Constants.FIELD_FULL_NAME, fullName);
+        String cleanEmail = Validator.requireEmail(Constants.FIELD_EMAIL, email);
+        String cleanPhone = Validator.requirePhone(Constants.FIELD_PHONE, phone);
+        checkRoleFields(role, status, extra);
+        // Rebuild through the factory, so a staff member can also change role
+        User newUser = UserFactory.create(role, id, oldUser.getUsername(), oldUser.getPasswordHash(),
+                cleanName, cleanEmail, cleanPhone, status, extra);
+        update(newUser);
+    }
+
+    /** Saves the My Profile changes. */
+    public User updateProfile(String id, String fullName, String email, String phone)
+            throws SdamsException {
+        User user = findById(id);
+        user.setFullName(Validator.requireName(Constants.FIELD_FULL_NAME, fullName));
+        user.setEmail(Validator.requireEmail(Constants.FIELD_EMAIL, email));
+        user.setPhone(Validator.requirePhone(Constants.FIELD_PHONE, phone));
+        update(user);
+        return user;
+    }
+
+    /** Stores the hash of a new password. */
+    public void updatePassword(String id, String newPassword) throws SdamsException {
+        User user = findById(id);
+        user.setPasswordHash(PasswordHasher.hash(newPassword));
+        update(user);
+    }
+
+    /** Soft delete: the user can't log in, but their history stays. */
+    public void deactivateUser(String id) throws SdamsException {
+        User user = findById(id);
+        user.setStatus(UserStatus.INACTIVE);
+        update(user);
+    }
+
+    /** Returns the user with this username (any case), or null if there is none. */
+    public User findByUsername(String username) throws SdamsException {
+        for (User user : getAll()) {
+            if (user.getUsername().equalsIgnoreCase(username)) {
+                return user;
+            }
+        }
+        return null;
+    }
+
+    /** Returns every user with this role. */
+    public List<User> getByRole(Role role) throws SdamsException {
+        List<User> results = new ArrayList<>();
+        for (User user : getAll()) {
+            if (user.getRole() == role) {
+                results.add(user);
+            }
+        }
+        return results;
+    }
+
+    // Instructors need a discipline and students a belt level
+    private void checkRoleFields(Role role, UserStatus status, String extra) throws ValidationException {
+        Validator.requireSelected(Constants.FIELD_ROLE, role);
+        Validator.requireSelected(Constants.FIELD_STATUS, status);
+        if (role == Role.INSTRUCTOR) {
+            Validator.requireText(Constants.FIELD_DISCIPLINE, extra);
+        }
+        if (role == Role.STUDENT) {
+            Validator.requireText(Constants.FIELD_BELT_LEVEL, extra);
+        }
+    }
+
+    /** Creates the default manager when there are no users, so the app is never locked. */
+    public void ensureDefaultManager() throws SdamsException {
+        if (getAll().isEmpty()) {
+            User manager = UserFactory.create(Role.MANAGER, nextId(), Constants.DEFAULT_MANAGER_USERNAME,
+                    PasswordHasher.hash(Constants.DEFAULT_MANAGER_PASSWORD), Constants.DEFAULT_MANAGER_NAME,
+                    Constants.DEFAULT_MANAGER_EMAIL, Constants.DEFAULT_MANAGER_PHONE, UserStatus.ACTIVE, "");
+            add(manager);
+        }
+    }
+}

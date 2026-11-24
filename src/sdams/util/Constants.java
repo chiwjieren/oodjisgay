@@ -1,0 +1,98 @@
+package sdams.util;
+
+/**
+ * Fixed values used across the app: file names, ID prefixes, limits and messages.
+ *
+ * @author Player H
+ */
+public final class Constants { // OOP: final class, static final fields
+
+    private Constants() {
+    }
+
+    // Data files
+    public static final String DATA_FOLDER = "data";
+    public static final String USERS_FILE = "users.txt";
+    public static final String CLASSES_FILE = "classes.txt";
+    public static final String BOOKINGS_FILE = "bookings.txt";
+    public static final String PAYMENTS_FILE = "payments.txt";
+    public static final String RATINGS_FILE = "ratings.txt";
+    public static final String ATTENDANCE_FILE = "attendance.txt";
+    public static final String EQUIPMENT_FILE = "equipment.txt";
+    public static final String PROBLEMS_FILE = "facility_problems.txt";
+    public static final String[] ALL_DATA_FILES = {
+        USERS_FILE, CLASSES_FILE, BOOKINGS_FILE, PAYMENTS_FILE,
+        RATINGS_FILE, ATTENDANCE_FILE, EQUIPMENT_FILE, PROBLEMS_FILE
+    };
+    public static final String DELIMITER = "|";
+    public static final String DELIMITER_REGEX = "\\|";
+
+    // ID prefixes
+    public static final String USER_PREFIX = "U";
+    public static final String CLASS_PREFIX = "CL";
+    public static final String BOOKING_PREFIX = "BK";
+    public static final String PAYMENT_PREFIX = "PY";
+    public static final String RATING_PREFIX = "RT";
+    public static final String ATTENDANCE_PREFIX = "AT";
+    public static final String EQUIPMENT_PREFIX = "EQ";
+    public static final String PROBLEM_PREFIX = "FP";
+    public static final String ID_FORMAT = "%s%03d";
+
+    // Formats
+    public static final String DATE_PATTERN = "dd/MM/uuuu";
+    public static final String TIME_PATTERN = "HH:mm";
+
+    // Limits
+    public static final int MIN_PASSWORD_LENGTH = 6;
+    public static final int MIN_USERNAME_LENGTH = 4;
+    public static final int MAX_USERNAME_LENGTH = 20;
+    public static final int MIN_PHONE_DIGITS = 9;
+    public static final int MAX_PHONE_DIGITS = 12;
+
+    // Default account, created when users.txt is empty
+    public static final String DEFAULT_MANAGER_USERNAME = "manager";
+    public static final String DEFAULT_MANAGER_PASSWORD = "manager123";
+    public static final String DEFAULT_MANAGER_NAME = "Default Manager";
+    public static final String DEFAULT_MANAGER_EMAIL = "manager@sdams.com";
+    public static final String DEFAULT_MANAGER_PHONE = "0123456789";
+
+    // Form field labels (also used to show an error under the right field)
+    public static final String FIELD_FULL_NAME = "Full name";
+    public static final String FIELD_USERNAME = "Username";
+    public static final String FIELD_PASSWORD = "Password";
+    public static final String FIELD_EMAIL = "Email";
+    public static final String FIELD_PHONE = "Phone";
+    public static final String FIELD_CURRENT_PASSWORD = "Current password";
+    public static final String FIELD_NEW_PASSWORD = "New password";
+    public static final String FIELD_CONFIRM_PASSWORD = "Confirm new password";
+    public static final String FIELD_ROLE = "Role";
+    public static final String FIELD_STATUS = "Status";
+    public static final String FIELD_DISCIPLINE = "Discipline";
+    public static final String FIELD_BELT_LEVEL = "Belt level";
+
+    // Messages (pack section 7)
+    public static final String MSG_REQUIRED = "This field is required.";
+    public static final String MSG_NO_PIPE = "The character | is not allowed.";
+    public static final String MSG_NAME = "Enter a valid name.";
+    public static final String MSG_USERNAME_FORMAT = "Username must be 4 to 20 characters with no spaces.";
+    public static final String MSG_USERNAME_TAKEN = "This username is already used.";
+    public static final String MSG_PASSWORD = "Password must have at least 6 characters.";
+    public static final String MSG_EMAIL = "Enter a valid email address.";
+    public static final String MSG_PHONE = "Enter a valid phone number.";
+    public static final String MSG_DATE = "Enter the date as dd/mm/yyyy.";
+    public static final String MSG_TIME = "Enter the time as hh:mm.";
+    public static final String MSG_END_TIME = "End time must be after start time.";
+    public static final String MSG_WHOLE_NUMBER = "Enter a whole number that is 0 or more.";
+    public static final String MSG_POSITIVE_NUMBER = "Enter a whole number greater than 0.";
+    public static final String MSG_WHOLE_NUMBER_RANGE = "Enter a whole number from %d to %d.";
+    public static final String MSG_AMOUNT = "Enter a valid amount.";
+    public static final String MSG_CHOOSE = "Please choose an option.";
+    public static final String MSG_LOGIN_FAILED = "Invalid username or password.";
+    public static final String MSG_LOGIN_EMPTY = "Enter your username and password.";
+    public static final String MSG_ACCOUNT_INACTIVE = "This account is inactive. Contact an administrator.";
+    public static final String MSG_WRONG_PASSWORD = "Current password is incorrect.";
+    public static final String MSG_PASSWORD_MISMATCH = "The new passwords do not match.";
+    public static final String MSG_SELECT_ROW = "Please select a row first.";
+    public static final String MSG_RECORD_NOT_FOUND = "Record %s was not found.";
+    public static final String MSG_START_FAILED = "SDAMS could not start: ";
+}
