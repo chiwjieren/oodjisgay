@@ -43,16 +43,23 @@ public class MyBookingsPanel extends BaseTablePanel { // OOP: inheritance
             if (!comboMatches(statusFilter, booking.getStatus())) {
                 continue;
             }
-            ClassSession classSession = services.getClassService().findById(booking.getClassId());
-            String[] row = {booking.getId(), classSession.getTitle(),
-                services.getUserService().getName(classSession.getInstructorId()),
-                DateUtil.formatDate(classSession.getDate()), classSession.getTimeText(),
-                booking.getStatus().name()};
+            String[] row = toRow(booking);
             if (rowContains(row, keyword)) {
                 rows.add(row);
             }
         }
         return rows;
+    }
+
+    private String[] toRow(Booking booking) throws SdamsException {
+        ClassSession classSession = services.getClassService().findOrNull(booking.getClassId());
+        if (classSession == null) {
+            // The class line is missing or unreadable; still show the booking with its class ID
+            return new String[] {booking.getId(), booking.getClassId(), "", "", "", booking.getStatus().name()};
+        }
+        return new String[] {booking.getId(), classSession.getTitle(),
+            services.getUserService().getName(classSession.getInstructorId()),
+            DateUtil.formatDate(classSession.getDate()), classSession.getTimeText(), booking.getStatus().name()};
     }
 
     private void reschedule() {

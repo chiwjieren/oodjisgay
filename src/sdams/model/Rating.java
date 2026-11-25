@@ -20,10 +20,11 @@ public class Rating extends BaseEntity { // OOP: inheritance
     private final LocalDate date;
 
     // OOP: constructor overloading + this(...) - a new rating is dated today
-    /** Creates a new rating. */
+    /** Creates a new rating. The score is checked by its setter. */
     public Rating(String id, String studentId, String instructorId, String classId, int score,
-            String comment) {
+            String comment) throws ValidationException {
         this(id, studentId, instructorId, classId, score, comment, LocalDate.now());
+        setScore(score); // OOP: encapsulation - a score outside 1 to 5 can't get in
     }
 
     /** Creates a rating loaded from the file. */
@@ -71,7 +72,6 @@ public class Rating extends BaseEntity { // OOP: inheritance
         return score;
     }
 
-    // OOP: encapsulation - a score outside 1 to 5 can't get in
     /** Sets the score. It must be from 1 to 5. */
     public void setScore(int score) throws ValidationException {
         if (score < Constants.MIN_SCORE || score > Constants.MAX_SCORE) {

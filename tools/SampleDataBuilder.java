@@ -100,7 +100,7 @@ public class SampleDataBuilder {
         userLines.add(user.toFileLine());
     }
 
-    // Past (completed), today, future, full and cancelled classes
+    // Past (completed), future, full and cancelled classes; CL008 (yesterday) still needs attendance
     private void addClasses() {
         addClass("CL001", "U004", "Karate Basics", Discipline.KARATE, -14, "18:00", "19:30", "Dojo 1", 10, 50, ClassStatus.COMPLETED);
         addClass("CL002", "U005", "Judo Throws", Discipline.JUDO, -7, "10:00", "11:30", "Dojo 2", 8, 60, ClassStatus.COMPLETED);
@@ -109,7 +109,7 @@ public class SampleDataBuilder {
         addClass("CL005", "U005", "Judo Groundwork", Discipline.JUDO, 5, "10:00", "11:30", "Dojo 2", 2, 60, ClassStatus.FULL);
         addClass("CL006", "U004", "Karate Self Defence", Discipline.KARATE, 7, "18:00", "19:00", "Dojo 1", 12, 40, ClassStatus.CANCELLED);
         addClass("CL007", "U006", "Taekwondo Sparring", Discipline.TAEKWONDO, 10, "17:00", "18:30", "Dojo 3", 8, 55, ClassStatus.OPEN);
-        addClass("CL008", "U004", "Karate Sparring", Discipline.KARATE, 0, "21:00", "22:00", "Dojo 1", 10, 50, ClassStatus.OPEN);
+        addClass("CL008", "U004", "Karate Sparring", Discipline.KARATE, -1, "19:00", "20:00", "Dojo 1", 10, 50, ClassStatus.COMPLETED);
         addClass("CL009", "U005", "Judo Basics", Discipline.JUDO, -40, "10:00", "11:30", "Dojo 2", 8, 60, ClassStatus.COMPLETED);
         addClass("CL010", "U005", "Judo Throws II", Discipline.JUDO, 12, "10:00", "11:30", "Dojo 2", 8, 60, ClassStatus.OPEN);
     }
@@ -134,9 +134,9 @@ public class SampleDataBuilder {
         addBooking("BK008", "U009", "CL005", -2, BookingStatus.BOOKED, "PY007", 60, PaymentMethod.E_WALLET, PaymentStatus.PAID);
         addBooking("BK009", "U010", "CL005", -2, BookingStatus.BOOKED, "PY008", 60, PaymentMethod.CASH, PaymentStatus.PAID);
         addBooking("BK010", "U011", "CL006", -4, BookingStatus.CANCELLED, "PY009", 40, PaymentMethod.ONLINE_BANKING, PaymentStatus.REFUNDED);
-        addBooking("BK011", "U010", "CL008", -1, BookingStatus.BOOKED, "PY010", 50, PaymentMethod.CARD, PaymentStatus.PAID);
+        addBooking("BK011", "U010", "CL008", -2, BookingStatus.BOOKED, "PY010", 50, PaymentMethod.CARD, PaymentStatus.PAID);
         addBooking("BK012", "U011", "CL009", -45, BookingStatus.BOOKED, "PY011", 60, PaymentMethod.CASH, PaymentStatus.PAID);
-        addBooking("BK013", "U008", "CL008", -1, BookingStatus.BOOKED, null, 0, null, null);
+        addBooking("BK013", "U008", "CL008", -2, BookingStatus.BOOKED, null, 0, null, null);
     }
 
     // paymentId null means the booking isn't paid yet

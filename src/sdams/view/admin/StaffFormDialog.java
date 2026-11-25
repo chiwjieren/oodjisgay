@@ -17,9 +17,8 @@ import sdams.view.common.UserFormDialog;
  */
 public class StaffFormDialog extends UserFormDialog { // OOP: inheritance
 
-    private static final Role[] STAFF_ROLES = {Role.INSTRUCTOR, Role.FACILITIES, Role.ATTENDANCE};
 
-    private final JComboBox<Role> roleBox = new JComboBox<>(STAFF_ROLES);
+    private final JComboBox<Role> roleBox = new JComboBox<>(Role.getStaffRoles());
     private final JComboBox<Discipline> disciplineBox = new JComboBox<>(Discipline.values());
 
     /** staff is null for Add, or the staff member to edit. */

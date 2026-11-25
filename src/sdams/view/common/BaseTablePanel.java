@@ -3,9 +3,6 @@ package sdams.view.common;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
-import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -14,31 +11,27 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
-import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 import sdams.exception.SdamsException;
+import sdams.exception.ValidationException;
 import sdams.util.Constants;
 
 /**
- * Standard screen: title, search bar, table and buttons.
- * A subclass gives the columns and rows and adds its own buttons.
+ * Standard screen: title, filter bar, table and buttons.
+ * A subclass gives the columns and rows and adds its own filters and buttons.
  *
  * @author Player H
  */
 public abstract class BaseTablePanel extends JPanel implements Refreshable { // OOP: abstract class
 
-    /** First choice of every combo filter. */
-    protected static final String ALL = "All";
-
     private final DefaultTableModel tableModel;
     private final JTable table;
-    private final JTextField searchField = new JTextField(Theme.SEARCH_COLUMNS);
-    private final JPanel filterBar = new JPanel(new FlowLayout(FlowLayout.LEFT, Theme.GAP, 0));
+    // OOP: composition - the screen is built from a filter bar, a table and a button bar
+    private final FilterBar filterBar = new FilterBar(this);
     private final JPanel buttonBar = new JPanel(new FlowLayout(FlowLayout.LEFT, Theme.GAP, 0));
     private final JPanel summaryBar = new JPanel(new GridLayout(1, 0, Theme.GAP, 0));
-    private final List<JComboBox<String>> comboFilters = new ArrayList<>();
     private final JLabel countLabel = new JLabel();
     private final String itemName;
 
@@ -62,9 +55,14 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
 
         // Heading on top; filters, table and buttons below it; an optional side form on the left
         add(UiHelper.heading(title, subtitle), BorderLayout.NORTH);
+        JPanel top = new JPanel(new BorderLayout(0, Theme.GAP));
+        top.setOpaque(false);
+        top.add(filterBar, BorderLayout.CENTER);
+        summaryBar.setOpaque(false);
+        top.add(summaryBar, BorderLayout.SOUTH);
         JPanel main = new JPanel(new BorderLayout(0, Theme.GAP));
         main.setOpaque(false);
-        main.add(buildTop(), BorderLayout.NORTH);
+        main.add(top, BorderLayout.NORTH);
         main.add(new JScrollPane(table), BorderLayout.CENTER);
         main.add(buildBottom(), BorderLayout.SOUTH);
         add(main, BorderLayout.CENTER);
@@ -73,8 +71,12 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
     /** Returns the table rows that match the lower-case keyword. */
     protected abstract List<String[]> loadRows(String keyword) throws SdamsException;
 
-    /** Called by Clear. Subclasses reset their own filters here. */
+    /** Called by Clear. Subclasses reset their own extra filters here. */
     protected void clearFilters() {
+    }
+
+    /** Called when a date filter changes. Override to check them together (e.g. From before To). */
+    protected void checkFilters() throws ValidationException {
     }
 
     /** Reloads the screen when it is shown or after a change. Screens with a side form also reload it. */
@@ -87,7 +89,7 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
     /** Reloads only the table, e.g. when the search text or a filter changes. */
     protected final void reloadTable() {
         try {
-            List<String[]> rows = loadRows(searchField.getText().trim().toLowerCase());
+            List<String[]> rows = loadRows(filterBar.getKeyword());
             tableModel.setRowCount(0);
             for (String[] row : rows) {
                 tableModel.addRow(row);
@@ -98,33 +100,25 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         }
     }
 
-    /** Adds a labelled filter (e.g. a role combo box) next to the search box. */
+    /** Adds a labelled filter (e.g. a combo box) next to the search box. */
     protected void addFilter(String label, JComponent component) {
-        JPanel block = new JPanel(new GridLayout(2, 1));
-        block.setOpaque(false);
-        block.add(UiHelper.fieldLabel(label));
-        block.add(component);
-        // Insert before the Clear button, which is always last
-        filterBar.add(block, filterBar.getComponentCount() - 1);
+        filterBar.addFilter(label, component);
     }
 
     /** Adds a combo filter with "All" plus one choice per value (e.g. every status). */
     protected JComboBox<String> addComboFilter(String label, Object[] values) {
-        JComboBox<String> box = new JComboBox<>();
-        box.addItem(ALL);
-        for (Object value : values) {
-            box.addItem(value.toString());
-        }
-        addFilter(label, box);
-        comboFilters.add(box);
-        box.addActionListener(e -> reloadTable());
-        return box;
+        return filterBar.addComboFilter(label, values);
+    }
+
+    /** Adds a dd/mm/yyyy filter that is applied when Enter is pressed. */
+    protected DateField addDateFilter(String label) {
+        return filterBar.addDateFilter(label);
     }
 
     /** Returns true if the combo shows "All" or the same text as the value. */
     protected boolean comboMatches(JComboBox<String> box, Object value) {
         String selected = (String) box.getSelectedItem();
-        return ALL.equals(selected) || selected.equals(value.toString());
+        return Constants.FILTER_ALL.equals(selected) || selected.equals(value.toString());
     }
 
     /** Adds a summary card (e.g. "Total ratings") above the table. */
@@ -168,33 +162,6 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         return (String) tableModel.getValueAt(modelRow, 0);
     }
 
-    private JPanel buildTop() {
-        JPanel top = new JPanel(new BorderLayout(0, Theme.GAP));
-        top.setOpaque(false);
-
-        filterBar.setOpaque(false);
-        JPanel searchBlock = new JPanel(new GridLayout(2, 1));
-        searchBlock.setOpaque(false);
-        searchBlock.add(UiHelper.fieldLabel("Search"));
-        searchBlock.add(searchField);
-        filterBar.add(searchBlock);
-        JButton clearButton = Theme.plainButton("Clear");
-        clearButton.addActionListener(e -> clearAll());
-        filterBar.add(clearButton);
-        top.add(filterBar, BorderLayout.CENTER);
-        summaryBar.setOpaque(false);
-        top.add(summaryBar, BorderLayout.SOUTH);
-
-        // Search while typing
-        searchField.addKeyListener(new KeyAdapter() {
-            @Override
-            public void keyReleased(KeyEvent e) {
-                reloadTable();
-            }
-        });
-        return top;
-    }
-
     private JPanel buildBottom() {
         JPanel bottom = new JPanel(new BorderLayout());
         bottom.setOpaque(false);
@@ -203,14 +170,5 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         bottom.add(buttonBar, BorderLayout.WEST);
         bottom.add(countLabel, BorderLayout.EAST);
         return bottom;
-    }
-
-    private void clearAll() {
-        searchField.setText("");
-        for (JComboBox<String> box : comboFilters) {
-            box.setSelectedIndex(0);
-        }
-        clearFilters();
-        reloadTable();
     }
 }

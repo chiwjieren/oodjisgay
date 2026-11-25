@@ -22,10 +22,13 @@ public class Equipment extends BaseEntity { // OOP: inheritance
     private LocalDate lastUpdated;
 
     // OOP: constructor overloading + this(...) - a new item is dated today
-    /** Creates a new item. */
+    /** Creates a new item. The quantity and minimum stock are checked by their setters. */
     public Equipment(String id, String name, EquipmentCategory category, int quantity,
-            int minStockLevel, EquipmentCondition condition) {
+            int minStockLevel, EquipmentCondition condition) throws ValidationException {
         this(id, name, category, quantity, minStockLevel, condition, LocalDate.now());
+        // OOP: encapsulation - new data goes through the validating setters
+        setQuantity(quantity);
+        setMinStockLevel(minStockLevel);
     }
 
     /** Creates an item loaded from the file. */

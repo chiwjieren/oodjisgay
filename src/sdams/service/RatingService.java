@@ -35,8 +35,11 @@ public class RatingService extends BaseService<Rating> { // OOP: inheritance
     @Override
     protected Rating parseLine(String[] parts) throws FileFormatException {
         checkFieldCount(parts, FIELD_COUNT);
-        return new Rating(parts[0], parts[1], parts[2], parts[3], Integer.parseInt(parts[4]),
-                parts[5], DateUtil.parseDate(parts[6]));
+        int score = Integer.parseInt(parts[4]);
+        if (score < Constants.MIN_SCORE || score > Constants.MAX_SCORE) {
+            throw new FileFormatException(Constants.MSG_SCORE);
+        }
+        return new Rating(parts[0], parts[1], parts[2], parts[3], score, parts[5], DateUtil.parseDate(parts[6]));
     }
 
     /** Saves a rating for a class the student attended. score is null if none was chosen. */
@@ -48,8 +51,7 @@ public class RatingService extends BaseService<Rating> { // OOP: inheritance
         checkAttended(studentId, classSession.getId());
         checkNotRatedBefore(studentId, classSession.getId());
         Rating rating = new Rating(nextId(), studentId, classSession.getInstructorId(), classSession.getId(),
-                Constants.MIN_SCORE, cleanComment);
-        rating.setScore(score); // OOP: encapsulation - the setter rejects a score outside 1 to 5
+                score, cleanComment);
         add(rating);
         return rating;
     }

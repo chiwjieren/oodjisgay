@@ -6,6 +6,7 @@ import javax.swing.JComboBox;
 import sdams.exception.SdamsException;
 import sdams.model.AttendanceSummary;
 import sdams.service.AttendanceService;
+import sdams.util.Constants;
 import sdams.view.common.BaseTablePanel;
 import sdams.view.common.SummaryCard;
 
@@ -30,7 +31,7 @@ public class AttendanceReportPanel extends BaseTablePanel { // OOP: inheritance
     public AttendanceReportPanel(AttendanceService attendanceService) {
         super("Attendance Report", "Totals attended, absent and late.", COLUMNS, "rows");
         this.attendanceService = attendanceService;
-        addFilter("Summarise by", groupBox);
+        addFilter(Constants.FIELD_SUMMARISE_BY, groupBox);
         groupBox.addActionListener(e -> reloadTable());
         addSummaryCard(attendedCard);
         addSummaryCard(absentCard);

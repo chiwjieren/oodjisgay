@@ -23,8 +23,8 @@ public abstract class UserTablePanel extends BaseTablePanel { // OOP: inheritanc
         super(title, subtitle, columnNames, itemName);
         this.userService = userService;
         addButton(Theme.primaryButton(addButtonText)).addActionListener(e -> addUser());
-        addButton(Theme.plainButton("Edit selected")).addActionListener(e -> editUser());
-        addButton(Theme.dangerButton("Delete selected")).addActionListener(e -> deleteUser());
+        addButton(Theme.plainButton(Constants.BUTTON_EDIT_SELECTED)).addActionListener(e -> editUser());
+        addButton(Theme.dangerButton(Constants.BUTTON_DELETE_SELECTED)).addActionListener(e -> deleteUser());
     }
 
     /** Returns the users this screen shows, after its own filters. */

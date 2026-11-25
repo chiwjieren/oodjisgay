@@ -52,11 +52,11 @@ public class ProfilePanel extends JPanel implements Refreshable { // EXTRA: My P
 
     private JPanel buildDetailsCard() {
         JPanel fields = new JPanel(new GridLayout(0, 1, 0, Theme.SMALL_GAP));
-        addField(fields, Constants.FIELD_FULL_NAME, fullNameField);
-        addField(fields, Constants.FIELD_EMAIL, emailField);
-        addField(fields, Constants.FIELD_PHONE, phoneField);
+        fields.add(errorLabels.fieldBlock(Constants.FIELD_FULL_NAME, fullNameField));
+        fields.add(errorLabels.fieldBlock(Constants.FIELD_EMAIL, emailField));
+        fields.add(errorLabels.fieldBlock(Constants.FIELD_PHONE, phoneField));
         usernameField.setEditable(false);
-        addField(fields, Constants.FIELD_USERNAME, usernameField);
+        fields.add(errorLabels.fieldBlock(Constants.FIELD_USERNAME, usernameField));
         JButton saveButton = Theme.primaryButton("Save changes");
         saveButton.addActionListener(e -> saveDetails());
         return UiHelper.formCard("Account details", fields, saveButton);
@@ -64,16 +64,12 @@ public class ProfilePanel extends JPanel implements Refreshable { // EXTRA: My P
 
     private JPanel buildPasswordCard() {
         JPanel fields = new JPanel(new GridLayout(0, 1, 0, Theme.SMALL_GAP));
-        addField(fields, Constants.FIELD_CURRENT_PASSWORD, currentPasswordField);
-        addField(fields, Constants.FIELD_NEW_PASSWORD, newPasswordField);
-        addField(fields, Constants.FIELD_CONFIRM_PASSWORD, confirmPasswordField);
+        fields.add(errorLabels.fieldBlock(Constants.FIELD_CURRENT_PASSWORD, currentPasswordField));
+        fields.add(errorLabels.fieldBlock(Constants.FIELD_NEW_PASSWORD, newPasswordField));
+        fields.add(errorLabels.fieldBlock(Constants.FIELD_CONFIRM_PASSWORD, confirmPasswordField));
         JButton updateButton = Theme.primaryButton("Update password");
         updateButton.addActionListener(e -> changePassword());
         return UiHelper.formCard("Change password", fields, updateButton);
-    }
-
-    private void addField(JPanel fields, String label, JTextField field) {
-        fields.add(UiHelper.fieldBlock(label, field, errorLabels.create(label)));
     }
 
     @Override
@@ -96,7 +92,7 @@ public class ProfilePanel extends JPanel implements Refreshable { // EXTRA: My P
                     emailField.getText(), phoneField.getText());
             MainFrame frame = (MainFrame) SwingUtilities.getWindowAncestor(this);
             frame.updateHeader(user);
-            UiHelper.showInfo(this, "Your details were saved.");
+            UiHelper.showInfo(this, Constants.MSG_DETAILS_SAVED);
         } catch (ValidationException e) {
             errorLabels.show(this, e);
         } catch (SdamsException e) {
@@ -114,7 +110,7 @@ public class ProfilePanel extends JPanel implements Refreshable { // EXTRA: My P
             currentPasswordField.setText("");
             newPasswordField.setText("");
             confirmPasswordField.setText("");
-            UiHelper.showInfo(this, "Your password was changed.");
+            UiHelper.showInfo(this, Constants.MSG_PASSWORD_CHANGED);
         } catch (ValidationException e) {
             errorLabels.show(this, e);
         } catch (SdamsException e) {

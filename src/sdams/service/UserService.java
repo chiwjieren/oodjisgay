@@ -6,6 +6,7 @@ import sdams.exception.BusinessRuleException;
 import sdams.exception.FileFormatException;
 import sdams.exception.SdamsException;
 import sdams.exception.ValidationException;
+import sdams.model.ClassSession;
 import sdams.model.User;
 import sdams.model.UserFactory;
 import sdams.model.enums.Role;
@@ -22,9 +23,12 @@ import sdams.util.Validator;
  */
 public class UserService extends BaseService<User> { // OOP: inheritance
 
+    private final ClassService classService; // OOP: association - to check an instructor's classes
+
     /** Uses users.txt and the U prefix. */
-    public UserService(FileHandler fileHandler) {
+    public UserService(FileHandler fileHandler, ClassService classService) {
         super(fileHandler, Constants.USERS_FILE, Constants.USER_PREFIX);
+        this.classService = classService;
     }
 
     @Override
@@ -58,6 +62,9 @@ public class UserService extends BaseService<User> { // OOP: inheritance
         String cleanEmail = Validator.requireEmail(Constants.FIELD_EMAIL, email);
         String cleanPhone = Validator.requirePhone(Constants.FIELD_PHONE, phone);
         checkRoleFields(role, status, extra);
+        if (role != Role.INSTRUCTOR || status != UserStatus.ACTIVE) {
+            checkNoUpcomingClasses(oldUser);
+        }
         // Rebuild through the factory, so a staff member can also change role
         User newUser = UserFactory.create(role, id, oldUser.getUsername(), oldUser.getPasswordHash(),
                 cleanName, cleanEmail, cleanPhone, status, extra);
@@ -88,6 +95,7 @@ public class UserService extends BaseService<User> { // OOP: inheritance
         if (!user.isActive()) {
             throw new BusinessRuleException(Constants.MSG_ALREADY_INACTIVE);
         }
+        checkNoUpcomingClasses(user);
         user.setStatus(UserStatus.INACTIVE);
         update(user);
     }
@@ -117,8 +125,7 @@ public class UserService extends BaseService<User> { // OOP: inheritance
     public List<User> getStaff() throws SdamsException {
         List<User> results = new ArrayList<>();
         for (User user : getAll()) {
-            Role role = user.getRole();
-            if (role == Role.INSTRUCTOR || role == Role.FACILITIES || role == Role.ATTENDANCE) {
+            if (user.getRole().isStaff()) {
                 results.add(user);
             }
         }
@@ -132,6 +139,18 @@ public class UserService extends BaseService<User> { // OOP: inheritance
             return userId;
         }
         return user.getFullName();
+    }
+
+    // An instructor who stops teaching would leave classes nobody can edit or cancel
+    private void checkNoUpcomingClasses(User user) throws SdamsException {
+        if (user.getRole() != Role.INSTRUCTOR) {
+            return;
+        }
+        for (ClassSession classSession : classService.getUpcomingClasses()) {
+            if (classSession.getInstructorId().equals(user.getId())) {
+                throw new BusinessRuleException(Constants.MSG_INSTRUCTOR_HAS_CLASSES);
+            }
+        }
     }
 
     // Instructors need a discipline and students a belt level

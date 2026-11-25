@@ -84,7 +84,7 @@ public class PanelFactory {
             case REVENUE_REPORT:
                 return new RevenueReportPanel(services.getReportService());
             default:
-                // Screens not built yet (Phase 3)
+                // Dashboards come in Phase 4
                 return new PlaceholderPanel(item.getDisplayName());
         }
     }

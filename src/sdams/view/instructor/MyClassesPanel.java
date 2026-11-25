@@ -26,7 +26,7 @@ public class MyClassesPanel extends BaseTablePanel { // OOP: inheritance
 
     private final AppServices services;
     private final String instructorId;
-    private final JComboBox<String> statusFilter = addComboFilter("Status", ClassStatus.values());
+    private final JComboBox<String> statusFilter = addComboFilter(Constants.FIELD_STATUS, ClassStatus.values());
 
     /** Builds the screen for one instructor. */
     public MyClassesPanel(AppServices services, String instructorId) {
@@ -34,7 +34,7 @@ public class MyClassesPanel extends BaseTablePanel { // OOP: inheritance
         this.services = services;
         this.instructorId = instructorId;
         addButton(Theme.primaryButton("Add class")).addActionListener(e -> addClass());
-        addButton(Theme.plainButton("Edit selected")).addActionListener(e -> editClass());
+        addButton(Theme.plainButton(Constants.BUTTON_EDIT_SELECTED)).addActionListener(e -> editClass());
         addButton(Theme.dangerButton("Cancel class")).addActionListener(e -> cancelClass());
     }
 
@@ -81,7 +81,7 @@ public class MyClassesPanel extends BaseTablePanel { // OOP: inheritance
             return;
         }
         try {
-            services.getBookingService().cancelClass(id);
+            services.getBookingService().cancelClass(id, instructorId);
             refresh();
         } catch (SdamsException e) {
             UiHelper.showError(this, e.getMessage());

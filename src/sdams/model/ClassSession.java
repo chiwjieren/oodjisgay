@@ -30,11 +30,16 @@ public class ClassSession extends BaseEntity { // OOP: inheritance
     private ClassStatus status;
 
     // OOP: constructor overloading + this(...) - a new class always starts OPEN
-    /** Creates a new class. */
+    /** Creates a new class. The times, capacity and fee are checked by their setters. */
     public ClassSession(String id, String instructorId, String title, Discipline discipline,
-            LocalDate date, LocalTime startTime, LocalTime endTime, String room, int capacity, double fee) {
+            LocalDate date, LocalTime startTime, LocalTime endTime, String room, int capacity, double fee)
+            throws ValidationException {
         this(id, instructorId, title, discipline, date, startTime, endTime, room, capacity, fee,
                 ClassStatus.OPEN);
+        // OOP: encapsulation - new data goes through the validating setters
+        setTimes(startTime, endTime);
+        setCapacity(capacity);
+        setFee(fee);
     }
 
     /** Creates a class loaded from the file. */

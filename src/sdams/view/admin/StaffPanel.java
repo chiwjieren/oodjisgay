@@ -7,6 +7,7 @@ import sdams.exception.SdamsException;
 import sdams.model.User;
 import sdams.model.enums.Role;
 import sdams.service.UserService;
+import sdams.util.Constants;
 import sdams.view.common.UserFormDialog;
 import sdams.view.common.UserTablePanel;
 
@@ -18,9 +19,8 @@ import sdams.view.common.UserTablePanel;
 public class StaffPanel extends UserTablePanel { // OOP: inheritance
 
     private static final String[] COLUMNS = {"Staff ID", "Full name", "Role", "Email", "Phone", "Status"};
-    private static final Role[] STAFF_ROLES = {Role.INSTRUCTOR, Role.FACILITIES, Role.ATTENDANCE};
 
-    private final JComboBox<String> roleFilter = addComboFilter("Role", STAFF_ROLES);
+    private final JComboBox<String> roleFilter = addComboFilter(Constants.FIELD_ROLE, Role.getStaffRoles());
 
     /** Builds the screen. */
     public StaffPanel(UserService userService) {

@@ -104,6 +104,14 @@ public final class Constants { // OOP: final class, static final fields
     public static final String FIELD_ASSIGNED_TO = "Assigned to";
     public static final String FIELD_REMARKS = "Remarks";
     public static final String FIELD_VIEW = "View";
+    public static final String FIELD_SUMMARISE_BY = "Summarise by";
+    public static final String LABEL_SEARCH = "Search";
+    public static final String FILTER_ALL = "All";
+
+    // Buttons used on several screens
+    public static final String BUTTON_CLEAR = "Clear";
+    public static final String BUTTON_EDIT_SELECTED = "Edit selected";
+    public static final String BUTTON_DELETE_SELECTED = "Delete selected";
     public static final String FIELD_MONTH = "Month";
     public static final String FIELD_YEAR = "Year";
 
@@ -150,7 +158,15 @@ public final class Constants { // OOP: final class, static final fields
     public static final String MSG_BOOKED = "Class booked. You can pay for it on the Payments screen.";
     public static final String MSG_PAID = "Payment saved.";
     public static final String MSG_RATED = "Thank you. Your rating was saved.";
-    public static final String MSG_ATTENDANCE_TOO_EARLY = "Attendance can only be taken for classes dated today or earlier.";
+    public static final String MSG_ATTENDANCE_TOO_EARLY = "Attendance can only be taken once the class has started.";
+    public static final String MSG_PROBLEM_STATUS_BACK = "The status can't go back to an earlier step.";
+    public static final String MSG_DISCIPLINE_LOCKED = "The discipline can't change once students have booked.";
+    public static final String MSG_INSTRUCTOR_HAS_CLASSES = "This instructor still has upcoming classes. "
+            + "Cancel them first.";
+    public static final String MSG_DETAILS_SAVED = "Your details were saved.";
+    public static final String MSG_PASSWORD_CHANGED = "Your password was changed.";
+    public static final String MSG_CONFIRM_LOGOUT = "Log out of SDAMS?";
+    public static final String TIP_PASSWORD_IN_PROFILE = "The user changes their own password in My Profile.";
     public static final String MSG_ATTENDANCE_SAVED = "Attendance saved.";
     public static final String MSG_NO_BOOKINGS = "This class has no booked students.";
     public static final String MSG_CONFIRM_CANCEL_BOOKING = "Cancel this booking?\nIf it is paid, "

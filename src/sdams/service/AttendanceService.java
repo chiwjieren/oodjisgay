@@ -123,12 +123,12 @@ public class AttendanceService extends BaseService<AttendanceRecord> { // OOP: i
         return classService.getTitle(key);
     }
 
-    // Attendance is only taken for a class dated today or earlier that wasn't cancelled
+    // Only once the class has started: from then on its bookings can't be cancelled or moved
     private void checkCanTakeAttendance(ClassSession classSession) throws BusinessRuleException {
         if (classSession.getStatus() == ClassStatus.CANCELLED) {
             throw new BusinessRuleException(Constants.MSG_CLASS_CANCELLED);
         }
-        if (classSession.getDate().isAfter(LocalDate.now())) {
+        if (!classSession.isPast()) {
             throw new BusinessRuleException(Constants.MSG_ATTENDANCE_TOO_EARLY);
         }
     }

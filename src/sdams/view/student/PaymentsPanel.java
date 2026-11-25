@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
-import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import sdams.exception.SdamsException;
@@ -22,6 +21,7 @@ import sdams.util.DateUtil;
 import sdams.util.MoneyUtil;
 import sdams.util.Validator;
 import sdams.view.common.BaseTablePanel;
+import sdams.view.common.DateField;
 import sdams.view.common.ErrorLabels;
 import sdams.view.common.Theme;
 import sdams.view.common.UiHelper;
@@ -34,12 +34,11 @@ import sdams.view.common.UiHelper;
 public class PaymentsPanel extends BaseTablePanel { // OOP: inheritance
 
     private static final String[] COLUMNS = {"Payment ID", "Class", "Amount", "Method", "Date", "Status"};
-    private static final int DATE_COLUMNS = 8;
 
     private final AppServices services;
     private final String studentId;
-    private final JTextField fromField = new JTextField(DATE_COLUMNS);
-    private final JComboBox<String> statusFilter;
+    private final DateField fromField = addDateFilter(Constants.FIELD_FROM);
+    private final JComboBox<String> statusFilter = addComboFilter(Constants.FIELD_STATUS, PaymentStatus.values());
     // The combo shows the class; the list at the same index holds its booking
     private final List<Booking> unpaidBookings = new ArrayList<>();
     private final JComboBox<ClassSession> bookingBox = new JComboBox<>();
@@ -52,27 +51,19 @@ public class PaymentsPanel extends BaseTablePanel { // OOP: inheritance
         super("Payments", "Pay for booked classes and view past payments.", COLUMNS, "payments");
         this.services = services;
         this.studentId = studentId;
-        fromField.setToolTipText("dd/mm/yyyy, then press Enter");
-        addFilter(Constants.FIELD_FROM, fromField);
-        fromField.addActionListener(e -> reloadTable());
-        statusFilter = addComboFilter(Constants.FIELD_STATUS, PaymentStatus.values());
         addSidePanel(buildPayForm());
     }
 
     private JPanel buildPayForm() {
         JPanel fields = new JPanel(new GridLayout(0, 1, 0, Theme.SMALL_GAP));
-        addFormField(fields, Constants.FIELD_BOOKING_TO_PAY, bookingBox);
+        fields.add(errorLabels.fieldBlock(Constants.FIELD_BOOKING_TO_PAY, bookingBox));
         amountField.setEditable(false); // the amount is the class fee
-        addFormField(fields, Constants.FIELD_AMOUNT, amountField);
-        addFormField(fields, Constants.FIELD_PAYMENT_METHOD, methodBox);
+        fields.add(errorLabels.fieldBlock(Constants.FIELD_AMOUNT, amountField));
+        fields.add(errorLabels.fieldBlock(Constants.FIELD_PAYMENT_METHOD, methodBox));
         bookingBox.addActionListener(e -> showAmount());
         JButton payButton = Theme.primaryButton("Pay now");
         payButton.addActionListener(e -> pay());
         return UiHelper.formCard("Make a payment", fields, payButton);
-    }
-
-    private void addFormField(JPanel fields, String label, JComponent field) {
-        fields.add(UiHelper.fieldBlock(label, field, errorLabels.create(label)));
     }
 
     // OOP: overriding - also reloads the unpaid bookings in the form
@@ -83,8 +74,11 @@ public class PaymentsPanel extends BaseTablePanel { // OOP: inheritance
         bookingBox.removeAllItems();
         try {
             for (Booking booking : services.getBookingService().getUnpaidBookings(studentId)) {
-                unpaidBookings.add(booking);
-                bookingBox.addItem(services.getClassService().findById(booking.getClassId()));
+                ClassSession classSession = services.getClassService().findOrNull(booking.getClassId());
+                if (classSession != null) { // without its class the fee is unknown, so it can't be paid
+                    unpaidBookings.add(booking);
+                    bookingBox.addItem(classSession);
+                }
             }
         } catch (SdamsException e) {
             UiHelper.showError(this, e.getMessage());
@@ -109,7 +103,7 @@ public class PaymentsPanel extends BaseTablePanel { // OOP: inheritance
             ClassSession classSession = (ClassSession) bookingBox.getSelectedItem();
             Validator.requireSelected(Constants.FIELD_BOOKING_TO_PAY, classSession);
             Booking booking = unpaidBookings.get(bookingBox.getSelectedIndex());
-            services.getPaymentService().pay(booking, classSession.getFee(),
+            services.getBookingService().payBooking(booking.getId(), studentId,
                     (PaymentMethod) methodBox.getSelectedItem());
             refresh();
             UiHelper.showInfo(this, Constants.MSG_PAID);
@@ -122,15 +116,14 @@ public class PaymentsPanel extends BaseTablePanel { // OOP: inheritance
 
     @Override
     protected List<String[]> loadRows(String keyword) throws SdamsException {
-        LocalDate from = Validator.optionalDate(Constants.FIELD_FROM, fromField.getText());
+        LocalDate from = fromField.getDate();
         List<String[]> rows = new ArrayList<>();
         for (Payment payment : services.getPaymentService().getByStudent(studentId)) {
             boolean afterFrom = from == null || !payment.getPaymentDate().isBefore(from);
             if (!afterFrom || !comboMatches(statusFilter, payment.getStatus())) {
                 continue;
             }
-            Booking booking = services.getBookingService().findById(payment.getBookingId());
-            String[] row = {payment.getId(), services.getClassService().getTitle(booking.getClassId()),
+            String[] row = {payment.getId(), getClassTitle(payment),
                 MoneyUtil.formatMoney(payment.getAmount()), payment.getMethod().getDisplayName(),
                 DateUtil.formatDate(payment.getPaymentDate()), payment.getStatus().name()};
             if (rowContains(row, keyword)) {
@@ -140,8 +133,12 @@ public class PaymentsPanel extends BaseTablePanel { // OOP: inheritance
         return rows;
     }
 
-    @Override
-    protected void clearFilters() {
-        fromField.setText("");
+    // Shows the booking ID if the booking line is missing or unreadable
+    private String getClassTitle(Payment payment) throws SdamsException {
+        Booking booking = services.getBookingService().findOrNull(payment.getBookingId());
+        if (booking == null) {
+            return payment.getBookingId();
+        }
+        return services.getClassService().getTitle(booking.getClassId());
     }
 }

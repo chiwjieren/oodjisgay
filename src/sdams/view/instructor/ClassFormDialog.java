@@ -80,9 +80,9 @@ public class ClassFormDialog extends BaseFormDialog { // OOP: inheritance
         } else {
             // The class service doesn't read bookings, so we tell it how many seats are taken
             int bookedSeats = services.getBookingService().countActiveBookings(existingClass.getId());
-            services.getClassService().updateClass(existingClass.getId(), titleField.getText(), discipline,
-                    dateField.getText(), startField.getText(), endField.getText(), roomField.getText(),
-                    capacityField.getText(), feeField.getText(), bookedSeats);
+            services.getClassService().updateClass(existingClass.getId(), instructorId, titleField.getText(),
+                    discipline, dateField.getText(), startField.getText(), endField.getText(),
+                    roomField.getText(), capacityField.getText(), feeField.getText(), bookedSeats);
         }
     }
 }

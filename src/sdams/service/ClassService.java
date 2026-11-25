@@ -64,23 +64,36 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
         return classSession;
     }
 
-    /** Saves changes to a class. bookedSeats is how many students have booked it. */
-    public void updateClass(String classId, String title, Discipline discipline, String date,
-            String startTime, String endTime, String room, String capacity, String fee, int bookedSeats)
-            throws SdamsException {
-        ClassSession oldClass = findById(classId);
-        checkCanChange(oldClass);
-        ClassSession newClass = readForm(classId, oldClass.getInstructorId(), title, discipline, date,
+    /** Saves changes to one of the instructor's classes. bookedSeats is how many students have booked it. */
+    public void updateClass(String classId, String instructorId, String title, Discipline discipline,
+            String date, String startTime, String endTime, String room, String capacity, String fee,
+            int bookedSeats) throws SdamsException {
+        ClassSession oldClass = findChangeableClass(classId, instructorId);
+        ClassSession newClass = readForm(classId, instructorId, title, discipline, date,
                 startTime, endTime, room, capacity, fee);
         if (newClass.getCapacity() < bookedSeats) {
             throw new ValidationException(Constants.FIELD_CAPACITY,
                     String.format(Constants.MSG_CAPACITY_BELOW_BOOKED, bookedSeats));
         }
+        // Booked students may only move between classes of one discipline, so it can't change under them
+        if (bookedSeats > 0 && newClass.getDiscipline() != oldClass.getDiscipline()) {
+            throw new ValidationException(Constants.FIELD_DISCIPLINE, Constants.MSG_DISCIPLINE_LOCKED);
+        }
         newClass.setStatus(seatStatus(newClass.getCapacity(), bookedSeats));
         update(newClass);
     }
 
-    /** Sets a class to CANCELLED. BookingService.cancelClass also cancels its bookings. */
+    /** Returns the class if this instructor teaches it and it can still change (OPEN or FULL). */
+    public ClassSession findChangeableClass(String classId, String instructorId) throws SdamsException {
+        ClassSession classSession = findById(classId);
+        if (!classSession.getInstructorId().equals(instructorId)) {
+            throw new BusinessRuleException(Constants.MSG_NOT_YOUR_RECORD);
+        }
+        checkCanChange(classSession);
+        return classSession;
+    }
+
+    /** Sets a class to CANCELLED. Call BookingService.cancelClass, which also cancels its bookings. */
     public void markCancelled(String classId) throws SdamsException {
         ClassSession classSession = findById(classId);
         checkCanChange(classSession);
@@ -119,12 +132,11 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
         return results;
     }
 
-    /** Returns classes dated today or earlier that weren't cancelled, for taking attendance. */
+    /** Returns classes that have started and weren't cancelled, for taking attendance. */
     public List<ClassSession> getClassesForAttendance() throws SdamsException {
         List<ClassSession> results = new ArrayList<>();
         for (ClassSession classSession : getAll()) {
-            if (classSession.getStatus() != ClassStatus.CANCELLED
-                    && !classSession.getDate().isAfter(LocalDate.now())) {
+            if (classSession.getStatus() != ClassStatus.CANCELLED && classSession.isPast()) {
                 results.add(classSession);
             }
         }
@@ -162,7 +174,6 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
         LocalDate date = Validator.requireDate(Constants.FIELD_DATE, dateText);
         LocalTime start = Validator.requireTime(Constants.FIELD_START_TIME, startText);
         LocalTime end = Validator.requireTime(Constants.FIELD_END_TIME, endText);
-        Validator.requireEndAfterStart(Constants.FIELD_END_TIME, start, end);
         String cleanRoom = Validator.requireText(Constants.FIELD_ROOM, room);
         int capacity = Validator.requirePositiveNumber(Constants.FIELD_CAPACITY, capacityText);
         double fee = Validator.requireAmount(Constants.FIELD_FEE, feeText);

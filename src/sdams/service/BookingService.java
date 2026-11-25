@@ -8,6 +8,7 @@ import sdams.exception.SdamsException;
 import sdams.model.Booking;
 import sdams.model.ClassSession;
 import sdams.model.enums.BookingStatus;
+import sdams.model.enums.PaymentMethod;
 import sdams.util.Constants;
 import sdams.util.DateUtil;
 import sdams.util.FileHandler;
@@ -119,9 +120,9 @@ public class BookingService extends BaseService<Booking> { // OOP: inheritance
         classService.updateSeatStatus(booking.getClassId(), countActiveBookings(booking.getClassId()));
     }
 
-    /** Cancels a class, cancels its bookings and refunds their payments. */
-    public void cancelClass(String classId) throws SdamsException {
-        classService.markCancelled(classId);
+    /** Instructor: cancels their class, cancels its bookings and refunds their payments. */
+    public void cancelClass(String classId, String instructorId) throws SdamsException {
+        classService.findChangeableClass(classId, instructorId); // checks before anything is saved
         List<Booking> bookings = getAll();
         for (Booking booking : bookings) {
             if (booking.getClassId().equals(classId) && booking.isBooked()) {
@@ -130,6 +131,15 @@ public class BookingService extends BaseService<Booking> { // OOP: inheritance
             }
         }
         saveAll(bookings);
+        // Marked last, so a class is never CANCELLED while its bookings are still active
+        classService.markCancelled(classId);
+    }
+
+    /** Student: pays the class fee for one of their active bookings. */
+    public void payBooking(String bookingId, String studentId, PaymentMethod method) throws SdamsException {
+        Booking booking = findOwnActiveBooking(bookingId, studentId);
+        double fee = classService.findById(booking.getClassId()).getFee();
+        paymentService.pay(booking, fee, method);
     }
 
     /** Returns the booking if it belongs to this student and is still BOOKED. */

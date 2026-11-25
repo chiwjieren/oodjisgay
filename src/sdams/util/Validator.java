@@ -29,11 +29,12 @@ public final class Validator { // OOP: final class with static methods
         return text;
     }
 
-    /** Optional text: may be empty, but still no | character. */
+    /** Optional text: may be empty, but still no | character. Line breaks become spaces. */
     public static String optionalText(String field, String value) throws ValidationException {
         String text = "";
         if (value != null) {
-            text = value.trim();
+            // Each record is one line in the file, so a line break would split it
+            text = value.replace('\r', ' ').replace('\n', ' ').trim();
         }
         if (text.contains(Constants.DELIMITER)) {
             throw new ValidationException(field, Constants.MSG_NO_PIPE);
@@ -60,9 +61,9 @@ public final class Validator { // OOP: final class with static methods
         return text;
     }
 
-    /** A password: at least 6 characters. Not trimmed, spaces count. */
+    /** A password: at least 6 characters and not only spaces. Not trimmed, so inner spaces count. */
     public static String requirePassword(String field, String value) throws ValidationException {
-        if (value == null || value.length() < Constants.MIN_PASSWORD_LENGTH) {
+        if (value == null || value.isBlank() || value.length() < Constants.MIN_PASSWORD_LENGTH) {
             throw new ValidationException(field, Constants.MSG_PASSWORD);
         }
         return value;
@@ -112,14 +113,6 @@ public final class Validator { // OOP: final class with static methods
             return DateUtil.parseTime(text);
         } catch (DateTimeParseException e) {
             throw new ValidationException(field, Constants.MSG_TIME);
-        }
-    }
-
-    /** The end time must be later than the start time. */
-    public static void requireEndAfterStart(String field, LocalTime start, LocalTime end)
-            throws ValidationException {
-        if (!end.isAfter(start)) {
-            throw new ValidationException(field, Constants.MSG_END_TIME);
         }
     }
 

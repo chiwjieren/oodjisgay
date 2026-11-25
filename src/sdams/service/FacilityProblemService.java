@@ -6,6 +6,7 @@ import java.util.List;
 import sdams.exception.BusinessRuleException;
 import sdams.exception.FileFormatException;
 import sdams.exception.SdamsException;
+import sdams.exception.ValidationException;
 import sdams.model.FacilityProblem;
 import sdams.model.enums.ProblemCategory;
 import sdams.model.enums.ProblemStatus;
@@ -71,6 +72,10 @@ public class FacilityProblemService extends BaseService<FacilityProblem> { // OO
             throws SdamsException {
         FacilityProblem problem = findById(problemId);
         Validator.requireSelected(Constants.FIELD_STATUS, status);
+        // REPORTED -> IN_PROGRESS -> RESOLVED; going back would let the instructor edit it again
+        if (status.ordinal() < problem.getStatus().ordinal()) {
+            throw new ValidationException(Constants.FIELD_STATUS, Constants.MSG_PROBLEM_STATUS_BACK);
+        }
         problem.setAssignedTo(Validator.optionalText(Constants.FIELD_ASSIGNED_TO, assignedTo));
         problem.setRemarks(Validator.optionalText(Constants.FIELD_REMARKS, remarks));
         problem.setStatus(status);

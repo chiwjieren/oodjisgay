@@ -9,6 +9,7 @@ import java.util.Locale;
 import javax.swing.JComboBox;
 import javax.swing.JTextField;
 import sdams.exception.SdamsException;
+import sdams.exception.ValidationException;
 import sdams.model.RevenueRow;
 import sdams.service.ReportService;
 import sdams.util.Constants;
@@ -17,6 +18,7 @@ import sdams.util.Validator;
 import sdams.view.common.BaseTablePanel;
 import sdams.view.common.SummaryCard;
 import sdams.view.common.Theme;
+import sdams.view.common.UiHelper;
 
 /**
  * Manager: class registrations and revenue, monthly or yearly.
@@ -36,6 +38,7 @@ public class RevenueReportPanel extends BaseTablePanel { // OOP: inheritance
     private final JTextField yearField = new JTextField(YEAR_COLUMNS);
     private final SummaryCard registrationsCard = new SummaryCard("Class registrations");
     private final SummaryCard revenueCard = new SummaryCard("Total revenue");
+    private int year; // the last valid year, read when Apply is pressed
 
     /** Builds the report. It opens on the current month. */
     public RevenueReportPanel(ReportService reportService) {
@@ -49,17 +52,26 @@ public class RevenueReportPanel extends BaseTablePanel { // OOP: inheritance
         addFilter(Constants.FIELD_VIEW, viewBox);
         addFilter(Constants.FIELD_MONTH, monthBox);
         addFilter(Constants.FIELD_YEAR, yearField);
-        addButton(Theme.primaryButton("Apply filter")).addActionListener(e -> reloadTable());
+        addButton(Theme.primaryButton("Apply filter")).addActionListener(e -> applyFilter());
         viewBox.addActionListener(e -> monthBox.setEnabled(MONTHLY.equals(viewBox.getSelectedItem())));
         addSummaryCard(registrationsCard);
         addSummaryCard(revenueCard);
         clearFilters();
     }
 
+    // The year is checked once here, not on every search keystroke
+    private void applyFilter() {
+        try {
+            year = Validator.requireWholeNumber(Constants.FIELD_YEAR, yearField.getText(),
+                    Constants.MIN_YEAR, Constants.MAX_YEAR);
+            reloadTable();
+        } catch (ValidationException e) {
+            UiHelper.showError(this, e.getMessage());
+        }
+    }
+
     @Override
     protected List<String[]> loadRows(String keyword) throws SdamsException {
-        int year = Validator.requireWholeNumber(Constants.FIELD_YEAR, yearField.getText(),
-                Constants.MIN_YEAR, Constants.MAX_YEAR);
         List<RevenueRow> report;
         if (MONTHLY.equals(viewBox.getSelectedItem())) {
             report = reportService.getRevenue(year, monthBox.getSelectedIndex() + 1); // index 0 is January
@@ -88,6 +100,7 @@ public class RevenueReportPanel extends BaseTablePanel { // OOP: inheritance
         LocalDate today = LocalDate.now();
         viewBox.setSelectedItem(MONTHLY);
         monthBox.setSelectedIndex(today.getMonthValue() - 1);
-        yearField.setText(String.valueOf(today.getYear()));
+        year = today.getYear();
+        yearField.setText(String.valueOf(year));
     }
 }

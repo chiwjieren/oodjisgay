@@ -25,6 +25,16 @@ public enum Role {
         return displayName;
     }
 
+    /** Returns true for the staff an administrator manages. */
+    public boolean isStaff() {
+        return this == INSTRUCTOR || this == FACILITIES || this == ATTENDANCE;
+    }
+
+    /** Returns the staff roles, in menu order. */
+    public static Role[] getStaffRoles() {
+        return new Role[] {INSTRUCTOR, FACILITIES, ATTENDANCE};
+    }
+
     /** Combo boxes show the display name. */
     @Override
     public String toString() {

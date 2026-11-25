@@ -70,7 +70,7 @@ public abstract class UserFormDialog extends BaseFormDialog { // OOP: inheritanc
         emailField.setText(user.getEmail());
         phoneField.setText(user.getPhone());
         passwordField.setEnabled(false);
-        passwordField.setToolTipText("The user changes their own password in My Profile.");
+        passwordField.setToolTipText(Constants.TIP_PASSWORD_IN_PROFILE);
         statusBox.setSelectedItem(user.getStatus());
         loadRoleFields(user);
     }

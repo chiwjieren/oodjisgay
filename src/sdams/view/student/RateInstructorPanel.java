@@ -5,7 +5,6 @@ import java.util.List;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
-import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
@@ -58,18 +57,14 @@ public class RateInstructorPanel extends BaseTablePanel { // OOP: inheritance
         // A box layout lets the comment box be taller than the other fields
         JPanel fields = new JPanel();
         fields.setLayout(new BoxLayout(fields, BoxLayout.Y_AXIS));
-        addFormField(fields, Constants.FIELD_ATTENDED_CLASS, classBox);
-        addFormField(fields, Constants.FIELD_INSTRUCTOR, instructorField);
-        addFormField(fields, Constants.FIELD_SCORE, scoreBox);
-        addFormField(fields, Constants.FIELD_COMMENT, new JScrollPane(commentArea));
+        fields.add(errorLabels.fieldBlock(Constants.FIELD_ATTENDED_CLASS, classBox));
+        fields.add(errorLabels.fieldBlock(Constants.FIELD_INSTRUCTOR, instructorField));
+        fields.add(errorLabels.fieldBlock(Constants.FIELD_SCORE, scoreBox));
+        fields.add(errorLabels.fieldBlock(Constants.FIELD_COMMENT, new JScrollPane(commentArea)));
         classBox.addActionListener(e -> showInstructor());
         JButton submitButton = Theme.primaryButton("Submit rating");
         submitButton.addActionListener(e -> submitRating());
         return UiHelper.formCard("Give a rating", fields, submitButton);
-    }
-
-    private void addFormField(JPanel fields, String label, JComponent field) {
-        fields.add(UiHelper.fieldBlock(label, field, errorLabels.create(label)));
     }
 
     // OOP: overriding - also reloads the classes that can still be rated
@@ -106,8 +101,7 @@ public class RateInstructorPanel extends BaseTablePanel { // OOP: inheritance
     private void submitRating() {
         errorLabels.clear();
         try {
-            // A new line would break the one-record-per-line file, so it becomes a space
-            String comment = commentArea.getText().replace('\n', ' ');
+            String comment = commentArea.getText(); // Validator turns line breaks into spaces
             services.getRatingService().addRating(studentId, (ClassSession) classBox.getSelectedItem(),
                     (Integer) scoreBox.getSelectedItem(), comment);
             refresh();

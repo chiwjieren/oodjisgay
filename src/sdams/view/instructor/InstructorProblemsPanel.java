@@ -26,7 +26,7 @@ public class InstructorProblemsPanel extends BaseTablePanel { // OOP: inheritanc
 
     private final FacilityProblemService problemService;
     private final String instructorId;
-    private final JComboBox<String> statusFilter = addComboFilter("Status", ProblemStatus.values());
+    private final JComboBox<String> statusFilter = addComboFilter(Constants.FIELD_STATUS, ProblemStatus.values());
 
     /** Builds the screen for one instructor. */
     public InstructorProblemsPanel(FacilityProblemService problemService, String instructorId) {
@@ -35,8 +35,8 @@ public class InstructorProblemsPanel extends BaseTablePanel { // OOP: inheritanc
         this.problemService = problemService;
         this.instructorId = instructorId;
         addButton(Theme.primaryButton("Report problem")).addActionListener(e -> reportProblem());
-        addButton(Theme.plainButton("Edit selected")).addActionListener(e -> editProblem());
-        addButton(Theme.dangerButton("Delete selected")).addActionListener(e -> deleteProblem());
+        addButton(Theme.plainButton(Constants.BUTTON_EDIT_SELECTED)).addActionListener(e -> editProblem());
+        addButton(Theme.dangerButton(Constants.BUTTON_DELETE_SELECTED)).addActionListener(e -> deleteProblem());
     }
 
     @Override

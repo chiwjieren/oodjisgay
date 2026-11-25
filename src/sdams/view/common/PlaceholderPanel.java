@@ -4,7 +4,7 @@ import java.awt.BorderLayout;
 import javax.swing.JPanel;
 
 /**
- * Temporary screen for menu items that are not built yet. Removed in Phase 3.
+ * Temporary screen for menu items that are not built yet. Removed in Phase 4.
  *
  * @author Player H
  */

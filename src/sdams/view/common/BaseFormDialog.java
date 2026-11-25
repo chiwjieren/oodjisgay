@@ -44,7 +44,7 @@ public abstract class BaseFormDialog { // OOP: abstract class
 
     /** Adds a labelled field with its own error label. */
     protected void addField(String label, JComponent field) {
-        formPanel.add(UiHelper.fieldBlock(label, field, errorLabels.create(label)));
+        formPanel.add(errorLabels.fieldBlock(label, field));
     }
 
     /** Shows the dialog and waits until it closes. Returns true if the user saved. */
@@ -87,7 +87,7 @@ public abstract class BaseFormDialog { // OOP: abstract class
             onSave(); // OOP: polymorphism - each dialog saves its own record
             saved = true;
             dialog.dispose();
-        } catch (ValidationException e) {
+        } catch (ValidationException e) { // OOP: custom exceptions - the field name says where to show it
             errorLabels.show(dialog, e);
         } catch (SdamsException e) {
             UiHelper.showError(dialog, e.getMessage());

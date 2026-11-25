@@ -54,8 +54,7 @@ public class ProblemReportDialog extends BaseFormDialog { // OOP: inheritance
     @Override
     protected void onSave() throws SdamsException {
         ProblemCategory category = (ProblemCategory) categoryBox.getSelectedItem();
-        // A new line would break the one-record-per-line file, so it becomes a space
-        String description = descriptionArea.getText().replace('\n', ' ');
+        String description = descriptionArea.getText(); // Validator turns line breaks into spaces
         if (existingProblem == null) {
             problemService.reportProblem(instructorId, category, description, locationField.getText());
         } else {

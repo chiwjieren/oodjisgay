@@ -24,6 +24,7 @@ public abstract class BaseService<T extends BaseEntity> { // OOP: abstract class
     private final String fileName;
     private final String idPrefix;
 
+    // OOP: access modifiers - private fields, protected helpers for subclasses, public API for screens
     /** Sets the file and ID prefix this service uses. */
     protected BaseService(FileHandler fileHandler, String fileName, String idPrefix) {
         this.fileHandler = fileHandler;
@@ -58,7 +59,7 @@ public abstract class BaseService<T extends BaseEntity> { // OOP: abstract class
             try {
                 items.add(parseLine(line.split(Constants.DELIMITER_REGEX, -1)));
             } catch (FileFormatException | IllegalArgumentException | DateTimeException e) {
-                // A bad number, date or enum value in one line must not stop the app
+                // OOP: exception handling - a bad number, date or enum value in one line must not stop the app
                 System.err.println("Skipped line " + (i + 1) + " of " + fileName + ": " + e.getMessage());
             }
         }

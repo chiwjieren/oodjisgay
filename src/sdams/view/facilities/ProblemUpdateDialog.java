@@ -66,8 +66,7 @@ public class ProblemUpdateDialog extends BaseFormDialog { // OOP: inheritance
 
     @Override
     protected void onSave() throws SdamsException {
-        // A new line would break the one-record-per-line file, so it becomes a space
-        String remarks = remarksArea.getText().replace('\n', ' ');
+        String remarks = remarksArea.getText(); // Validator turns line breaks into spaces
         problemService.updateByOfficer(problem.getId(), (ProblemStatus) statusBox.getSelectedItem(),
                 assignedField.getText(), remarks);
     }

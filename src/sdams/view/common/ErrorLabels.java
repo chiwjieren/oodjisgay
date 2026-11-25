@@ -3,7 +3,9 @@ package sdams.view.common;
 import java.awt.Component;
 import java.util.HashMap;
 import java.util.Map;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
+import javax.swing.JPanel;
 import sdams.exception.ValidationException;
 
 /**
@@ -20,6 +22,11 @@ public class ErrorLabels {
         JLabel label = UiHelper.errorLabel();
         labels.put(fieldName, label);
         return label;
+    }
+
+    /** Returns a field with its label on top and its own error label underneath. */
+    public JPanel fieldBlock(String fieldName, JComponent field) {
+        return UiHelper.fieldBlock(fieldName, field, create(fieldName));
     }
 
     /** Empties every error label. */

@@ -11,8 +11,8 @@ import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import sdams.exception.SdamsException;
-import sdams.model.User;
 import sdams.service.AppServices;
+import sdams.util.Constants;
 
 /**
  * The sign-in window shown when the app starts.
@@ -61,9 +61,9 @@ public class LoginFrame extends JFrame {
     private JPanel buildFormPanel() {
         JPanel form = new JPanel(new GridLayout(0, 1, 0, Theme.SMALL_GAP));
         form.add(UiHelper.title("Sign in"));
-        form.add(UiHelper.fieldLabel("Username"));
+        form.add(UiHelper.fieldLabel(Constants.FIELD_USERNAME));
         form.add(usernameField);
-        form.add(UiHelper.fieldLabel("Password"));
+        form.add(UiHelper.fieldLabel(Constants.FIELD_PASSWORD));
         form.add(passwordField);
         showPasswordBox.setOpaque(false);
         form.add(showPasswordBox);
@@ -94,8 +94,8 @@ public class LoginFrame extends JFrame {
     private void login() {
         try {
             String password = new String(passwordField.getPassword());
-            User user = services.getAuthService().login(usernameField.getText(), password);
-            new MainFrame(services, user).setVisible(true);
+            services.getAuthService().login(usernameField.getText(), password); // starts the Session
+            new MainFrame(services).setVisible(true);
             dispose();
         } catch (SdamsException e) {
             errorLabel.setText(e.getMessage());

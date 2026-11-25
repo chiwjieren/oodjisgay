@@ -11,6 +11,8 @@ import javax.swing.JPanel;
 import sdams.model.User;
 import sdams.model.enums.MenuItem;
 import sdams.service.AppServices;
+import sdams.util.Constants;
+import sdams.util.Session;
 
 /**
  * The window after login: header on top, sidebar on the left, screens on the right.
@@ -27,10 +29,11 @@ public class MainFrame extends JFrame {
     private final HeaderBar headerBar;
     private final Sidebar sidebar;
 
-    /** Builds one screen (card) for every menu item of this user's role. */
-    public MainFrame(AppServices services, User user) {
-        super("SDAMS - " + user.getRole().getDisplayName());
+    /** Builds one screen (card) for every menu item of the logged-in user's role. */
+    public MainFrame(AppServices services) {
+        super("SDAMS - " + Session.getCurrentUser().getRole().getDisplayName());
         this.services = services;
+        User user = Session.getCurrentUser(); // OOP: static - the one logged-in user, set by AuthService
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(Theme.WINDOW_WIDTH, Theme.WINDOW_HEIGHT);
         setLocationRelativeTo(null);
@@ -71,7 +74,7 @@ public class MainFrame extends JFrame {
     }
 
     private void logout() {
-        if (UiHelper.confirm(this, "Log out of SDAMS?")) {
+        if (UiHelper.confirm(this, Constants.MSG_CONFIRM_LOGOUT)) {
             services.getAuthService().logout();
             new LoginFrame(services).setVisible(true);
             dispose();
