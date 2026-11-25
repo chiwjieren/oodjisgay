@@ -18,27 +18,21 @@ import sdams.view.common.UserTablePanel;
 public class StaffPanel extends UserTablePanel { // OOP: inheritance
 
     private static final String[] COLUMNS = {"Staff ID", "Full name", "Role", "Email", "Phone", "Status"};
-    private static final String ALL_STAFF = "All staff";
+    private static final Role[] STAFF_ROLES = {Role.INSTRUCTOR, Role.FACILITIES, Role.ATTENDANCE};
 
-    private final JComboBox<String> roleFilter = new JComboBox<>(new String[] {
-        ALL_STAFF, Role.INSTRUCTOR.getDisplayName(), Role.FACILITIES.getDisplayName(),
-        Role.ATTENDANCE.getDisplayName()
-    });
+    private final JComboBox<String> roleFilter = addComboFilter("Role", STAFF_ROLES);
 
     /** Builds the screen. */
     public StaffPanel(UserService userService) {
         super("Staff", "Manage instructors, facilities officers and attendance officers.",
                 COLUMNS, "staff", "Add staff", userService);
-        addFilter("Role", roleFilter);
-        roleFilter.addActionListener(e -> refresh());
     }
 
     @Override
     protected List<User> loadUsers() throws SdamsException {
-        String selectedRole = (String) roleFilter.getSelectedItem();
         List<User> results = new ArrayList<>();
         for (User user : getUserService().getStaff()) {
-            if (ALL_STAFF.equals(selectedRole) || user.getRole().getDisplayName().equals(selectedRole)) {
+            if (comboMatches(roleFilter, user.getRole())) {
                 results.add(user);
             }
         }
@@ -54,10 +48,5 @@ public class StaffPanel extends UserTablePanel { // OOP: inheritance
     @Override
     protected UserFormDialog createDialog(User user) {
         return new StaffFormDialog(this, getUserService(), user);
-    }
-
-    @Override
-    protected void clearFilters() {
-        roleFilter.setSelectedIndex(0);
     }
 }

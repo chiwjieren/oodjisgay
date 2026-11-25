@@ -25,8 +25,8 @@ public class AppServices {
         userService = new UserService(fileHandler);
         authService = new AuthService(userService);
         classService = new ClassService(fileHandler);
-        bookingService = new BookingService(fileHandler);
         paymentService = new PaymentService(fileHandler);
+        bookingService = new BookingService(fileHandler, classService, paymentService);
         ratingService = new RatingService(fileHandler);
         attendanceService = new AttendanceService(fileHandler);
         equipmentService = new EquipmentService(fileHandler);

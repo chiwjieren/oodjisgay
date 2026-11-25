@@ -34,18 +34,27 @@ public class PaymentService extends BaseService<Payment> { // OOP: inheritance
                 PaymentStatus.valueOf(parts[6]));
     }
 
-    /** Returns payments between two dates with a status. A null value means "any". */
-    public List<Payment> filter(LocalDate from, LocalDate to, PaymentStatus status) throws SdamsException {
+    /** Returns payments between two dates (inclusive). A null date means no limit on that side. */
+    public List<Payment> filterByDate(LocalDate from, LocalDate to) throws SdamsException {
         List<Payment> results = new ArrayList<>();
         for (Payment payment : getAll()) {
             LocalDate date = payment.getPaymentDate();
             boolean afterFrom = from == null || !date.isBefore(from);
             boolean beforeTo = to == null || !date.isAfter(to);
-            boolean statusMatches = status == null || payment.getStatus() == status;
-            if (afterFrom && beforeTo && statusMatches) {
+            if (afterFrom && beforeTo) {
                 results.add(payment);
             }
         }
         return results;
+    }
+
+    /** Sets the payment of a booking to REFUNDED. A booking that was never paid needs nothing. */
+    public void refundForBooking(String bookingId) throws SdamsException {
+        for (Payment payment : getAll()) {
+            if (payment.getBookingId().equals(bookingId) && payment.isPaid()) {
+                payment.setStatus(PaymentStatus.REFUNDED);
+                update(payment);
+            }
+        }
     }
 }

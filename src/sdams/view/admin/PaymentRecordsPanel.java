@@ -27,15 +27,12 @@ public class PaymentRecordsPanel extends BaseTablePanel { // OOP: inheritance
     private static final String[] COLUMNS = {
         "Payment ID", "Student", "Class", "Amount", "Method", "Date", "Status"
     };
-    private static final String ALL = "All";
     private static final int DATE_COLUMNS = 8;
 
     private final AppServices services;
     private final JTextField fromField = new JTextField(DATE_COLUMNS);
     private final JTextField toField = new JTextField(DATE_COLUMNS);
-    private final JComboBox<String> statusFilter = new JComboBox<>(new String[] {
-        ALL, PaymentStatus.PAID.name(), PaymentStatus.REFUNDED.name()
-    });
+    private final JComboBox<String> statusFilter;
 
     /** Builds the screen. It has no buttons: payment records are read-only here. */
     public PaymentRecordsPanel(AppServices services) {
@@ -45,11 +42,10 @@ public class PaymentRecordsPanel extends BaseTablePanel { // OOP: inheritance
         toField.setToolTipText("dd/mm/yyyy, then press Enter");
         addFilter(Constants.FIELD_FROM, fromField);
         addFilter(Constants.FIELD_TO, toField);
-        addFilter("Status", statusFilter);
+        statusFilter = addComboFilter("Status", PaymentStatus.values());
         // Dates apply on Enter, so half-typed dates don't show errors
         fromField.addActionListener(e -> refresh());
         toField.addActionListener(e -> refresh());
-        statusFilter.addActionListener(e -> refresh());
     }
 
     @Override
@@ -60,7 +56,10 @@ public class PaymentRecordsPanel extends BaseTablePanel { // OOP: inheritance
             throw new ValidationException(Constants.FIELD_TO, Constants.MSG_DATE_RANGE);
         }
         List<String[]> rows = new ArrayList<>();
-        for (Payment payment : services.getPaymentService().filter(from, to, getSelectedStatus())) {
+        for (Payment payment : services.getPaymentService().filterByDate(from, to)) {
+            if (!comboMatches(statusFilter, payment.getStatus())) {
+                continue;
+            }
             String[] row = toRow(payment);
             // Search by payment, booking or student ID, or by any text in the row (e.g. student name)
             if (payment.matches(keyword) || rowContains(row, keyword)) {
@@ -82,19 +81,9 @@ public class PaymentRecordsPanel extends BaseTablePanel { // OOP: inheritance
             DateUtil.formatDate(payment.getPaymentDate()), payment.getStatus().name()};
     }
 
-    // "All" means no status filter
-    private PaymentStatus getSelectedStatus() {
-        String selected = (String) statusFilter.getSelectedItem();
-        if (ALL.equals(selected)) {
-            return null;
-        }
-        return PaymentStatus.valueOf(selected);
-    }
-
     @Override
     protected void clearFilters() {
         fromField.setText("");
         toField.setText("");
-        statusFilter.setSelectedIndex(0);
     }
 }

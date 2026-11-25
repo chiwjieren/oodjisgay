@@ -1,14 +1,20 @@
 package sdams.service;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
+import sdams.exception.BusinessRuleException;
 import sdams.exception.FileFormatException;
 import sdams.exception.SdamsException;
+import sdams.exception.ValidationException;
 import sdams.model.ClassSession;
 import sdams.model.enums.ClassStatus;
 import sdams.model.enums.Discipline;
 import sdams.util.Constants;
 import sdams.util.DateUtil;
 import sdams.util.FileHandler;
+import sdams.util.Validator;
 
 /**
  * Creates, updates and finds class sessions in classes.txt.
@@ -39,9 +45,7 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
     protected void afterLoad(List<ClassSession> classes) throws SdamsException {
         boolean changed = false;
         for (ClassSession classSession : classes) {
-            boolean stillRunning = classSession.getStatus() == ClassStatus.OPEN
-                    || classSession.getStatus() == ClassStatus.FULL;
-            if (stillRunning && classSession.isPast()) {
+            if (isOpenOrFull(classSession) && classSession.isPast()) {
                 classSession.setStatus(ClassStatus.COMPLETED);
                 changed = true;
             }
@@ -51,6 +55,59 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
         }
     }
 
+    /** Validates the form values and saves a new OPEN class. */
+    public ClassSession addClass(String instructorId, String title, Discipline discipline, String date,
+            String startTime, String endTime, String room, String capacity, String fee) throws SdamsException {
+        ClassSession classSession = readForm(nextId(), instructorId, title, discipline, date, startTime,
+                endTime, room, capacity, fee);
+        add(classSession);
+        return classSession;
+    }
+
+    /** Saves changes to a class. bookedSeats is how many students have booked it. */
+    public void updateClass(String classId, String title, Discipline discipline, String date,
+            String startTime, String endTime, String room, String capacity, String fee, int bookedSeats)
+            throws SdamsException {
+        ClassSession oldClass = findById(classId);
+        checkCanChange(oldClass);
+        ClassSession newClass = readForm(classId, oldClass.getInstructorId(), title, discipline, date,
+                startTime, endTime, room, capacity, fee);
+        if (newClass.getCapacity() < bookedSeats) {
+            throw new ValidationException(Constants.FIELD_CAPACITY,
+                    String.format(Constants.MSG_CAPACITY_BELOW_BOOKED, bookedSeats));
+        }
+        newClass.setStatus(seatStatus(newClass.getCapacity(), bookedSeats));
+        update(newClass);
+    }
+
+    /** Sets a class to CANCELLED. BookingService.cancelClass also cancels its bookings. */
+    public void markCancelled(String classId) throws SdamsException {
+        ClassSession classSession = findById(classId);
+        checkCanChange(classSession);
+        classSession.setStatus(ClassStatus.CANCELLED);
+        update(classSession);
+    }
+
+    /** Sets FULL or OPEN after a booking changes. Cancelled and completed classes stay as they are. */
+    public void updateSeatStatus(String classId, int bookedSeats) throws SdamsException {
+        ClassSession classSession = findById(classId);
+        if (isOpenOrFull(classSession)) {
+            classSession.setStatus(seatStatus(classSession.getCapacity(), bookedSeats));
+            update(classSession);
+        }
+    }
+
+    /** Returns the classes taught by one instructor. */
+    public List<ClassSession> getByInstructor(String instructorId) throws SdamsException {
+        List<ClassSession> results = new ArrayList<>();
+        for (ClassSession classSession : getAll()) {
+            if (classSession.getInstructorId().equals(instructorId)) {
+                results.add(classSession);
+            }
+        }
+        return results;
+    }
+
     /** Returns the class title, or the ID if the class no longer exists. */
     public String getTitle(String classId) throws SdamsException {
         ClassSession classSession = findOrNull(classId);
@@ -58,5 +115,44 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
             return classId;
         }
         return classSession.getTitle();
+    }
+
+    // Checks every field and builds the class. Same rules for Add and Edit.
+    private ClassSession readForm(String id, String instructorId, String title, Discipline discipline,
+            String dateText, String startText, String endText, String room, String capacityText,
+            String feeText) throws ValidationException {
+        String cleanTitle = Validator.requireText(Constants.FIELD_TITLE, title);
+        Validator.requireSelected(Constants.FIELD_DISCIPLINE, discipline);
+        LocalDate date = Validator.requireDate(Constants.FIELD_DATE, dateText);
+        LocalTime start = Validator.requireTime(Constants.FIELD_START_TIME, startText);
+        LocalTime end = Validator.requireTime(Constants.FIELD_END_TIME, endText);
+        Validator.requireEndAfterStart(Constants.FIELD_END_TIME, start, end);
+        String cleanRoom = Validator.requireText(Constants.FIELD_ROOM, room);
+        int capacity = Validator.requirePositiveNumber(Constants.FIELD_CAPACITY, capacityText);
+        double fee = Validator.requireAmount(Constants.FIELD_FEE, feeText);
+        ClassSession classSession = new ClassSession(id, instructorId, cleanTitle, discipline, date,
+                start, end, cleanRoom, capacity, fee);
+        if (classSession.isPast()) {
+            throw new ValidationException(Constants.FIELD_DATE, Constants.MSG_CLASS_IN_PAST);
+        }
+        return classSession;
+    }
+
+    // Cancelled and completed classes are history and can't change
+    private void checkCanChange(ClassSession classSession) throws BusinessRuleException {
+        if (!isOpenOrFull(classSession)) {
+            throw new BusinessRuleException(Constants.MSG_CLASS_LOCKED);
+        }
+    }
+
+    private boolean isOpenOrFull(ClassSession classSession) {
+        return classSession.getStatus() == ClassStatus.OPEN || classSession.getStatus() == ClassStatus.FULL;
+    }
+
+    private ClassStatus seatStatus(int capacity, int bookedSeats) {
+        if (bookedSeats >= capacity) {
+            return ClassStatus.FULL;
+        }
+        return ClassStatus.OPEN;
     }
 }

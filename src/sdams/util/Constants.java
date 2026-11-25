@@ -81,6 +81,9 @@ public final class Constants { // OOP: final class, static final fields
     public static final String FIELD_SCORE = "Score (1 to 5)";
     public static final String FIELD_QUANTITY = "Quantity";
     public static final String FIELD_MIN_STOCK = "Minimum stock level";
+    public static final String FIELD_CATEGORY = "Category";
+    public static final String FIELD_LOCATION = "Location";
+    public static final String FIELD_DESCRIPTION = "Description";
     public static final String FIELD_FROM = "From";
     public static final String FIELD_TO = "To";
 
@@ -106,6 +109,13 @@ public final class Constants { // OOP: final class, static final fields
     public static final String MSG_CONFIRM_DELETE = "Delete this record?";
     public static final String MSG_CONFIRM_DEACTIVATE = "Delete this record?\nThe account will be set to Inactive "
             + "so its history is kept, and it can no longer log in.";
+    public static final String MSG_CLASS_IN_PAST = "A class can't be scheduled in the past.";
+    public static final String MSG_CLASS_LOCKED = "Only open or full classes can be changed.";
+    public static final String MSG_CAPACITY_BELOW_BOOKED = "Capacity can't be less than the %d students already booked.";
+    public static final String MSG_CONFIRM_CANCEL_CLASS = "Cancel this class?\nIts bookings will be cancelled "
+            + "and paid bookings refunded.";
+    public static final String MSG_PROBLEM_LOCKED = "This problem is already being handled, so it can't be changed.";
+    public static final String MSG_NOT_YOUR_RECORD = "You can only change your own records.";
     public static final String MSG_ALREADY_INACTIVE = "This account is already inactive.";
     public static final String MSG_LOGIN_FAILED = "Invalid username or password.";
     public static final String MSG_LOGIN_EMPTY = "Enter your username and password.";

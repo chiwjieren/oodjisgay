@@ -5,8 +5,10 @@ import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -27,11 +29,16 @@ import sdams.util.Constants;
  */
 public abstract class BaseTablePanel extends JPanel implements Refreshable { // OOP: abstract class
 
+    /** First choice of every combo filter. */
+    protected static final String ALL = "All";
+
     private final DefaultTableModel tableModel;
     private final JTable table;
     private final JTextField searchField = new JTextField(Theme.SEARCH_COLUMNS);
     private final JPanel filterBar = new JPanel(new FlowLayout(FlowLayout.LEFT, Theme.GAP, 0));
     private final JPanel buttonBar = new JPanel(new FlowLayout(FlowLayout.LEFT, Theme.GAP, 0));
+    private final JPanel summaryBar = new JPanel(new GridLayout(1, 0, Theme.GAP, 0));
+    private final List<JComboBox<String>> comboFilters = new ArrayList<>();
     private final JLabel countLabel = new JLabel();
     private final String itemName;
 
@@ -90,6 +97,30 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         filterBar.add(block, filterBar.getComponentCount() - 1);
     }
 
+    /** Adds a combo filter with "All" plus one choice per value (e.g. every status). */
+    protected JComboBox<String> addComboFilter(String label, Object[] values) {
+        JComboBox<String> box = new JComboBox<>();
+        box.addItem(ALL);
+        for (Object value : values) {
+            box.addItem(value.toString());
+        }
+        addFilter(label, box);
+        comboFilters.add(box);
+        box.addActionListener(e -> refresh());
+        return box;
+    }
+
+    /** Returns true if the combo shows "All" or the same text as the value. */
+    protected boolean comboMatches(JComboBox<String> box, Object value) {
+        String selected = (String) box.getSelectedItem();
+        return ALL.equals(selected) || selected.equals(value.toString());
+    }
+
+    /** Adds a summary card (e.g. "Total ratings") above the table. */
+    protected void addSummaryCard(SummaryCard card) {
+        summaryBar.add(card);
+    }
+
     /** Adds a button to the bar under the table. */
     protected JButton addButton(JButton button) {
         buttonBar.add(button);
@@ -133,6 +164,8 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         clearButton.addActionListener(e -> clearAll());
         filterBar.add(clearButton);
         top.add(filterBar, BorderLayout.CENTER);
+        summaryBar.setOpaque(false);
+        top.add(summaryBar, BorderLayout.SOUTH);
 
         // Search while typing
         searchField.addKeyListener(new KeyAdapter() {
@@ -156,6 +189,9 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
 
     private void clearAll() {
         searchField.setText("");
+        for (JComboBox<String> box : comboFilters) {
+            box.setSelectedIndex(0);
+        }
         clearFilters();
         refresh();
     }

@@ -1,12 +1,18 @@
 package sdams.service;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import sdams.exception.BusinessRuleException;
 import sdams.exception.FileFormatException;
+import sdams.exception.SdamsException;
 import sdams.model.FacilityProblem;
 import sdams.model.enums.ProblemCategory;
 import sdams.model.enums.ProblemStatus;
 import sdams.util.Constants;
 import sdams.util.DateUtil;
 import sdams.util.FileHandler;
+import sdams.util.Validator;
 
 /**
  * Stores facility problems in facility_problems.txt.
@@ -28,5 +34,58 @@ public class FacilityProblemService extends BaseService<FacilityProblem> { // OO
         return new FacilityProblem(parts[0], parts[1], ProblemCategory.valueOf(parts[2]), parts[3],
                 parts[4], DateUtil.parseDate(parts[5]), ProblemStatus.valueOf(parts[6]), parts[7],
                 parts[8], DateUtil.parseDate(parts[9]));
+    }
+
+    /** Instructor: validates and saves a new REPORTED problem. */
+    public FacilityProblem reportProblem(String instructorId, ProblemCategory category, String description,
+            String location) throws SdamsException {
+        Validator.requireSelected(Constants.FIELD_CATEGORY, category);
+        String cleanLocation = Validator.requireText(Constants.FIELD_LOCATION, location);
+        String cleanDescription = Validator.requireText(Constants.FIELD_DESCRIPTION, description);
+        FacilityProblem problem = new FacilityProblem(nextId(), instructorId, category, cleanDescription,
+                cleanLocation);
+        add(problem);
+        return problem;
+    }
+
+    /** Instructor: changes their own problem while it is still REPORTED. */
+    public void updateByInstructor(String problemId, String instructorId, ProblemCategory category,
+            String description, String location) throws SdamsException {
+        FacilityProblem problem = findEditable(problemId, instructorId);
+        Validator.requireSelected(Constants.FIELD_CATEGORY, category);
+        problem.setLocation(Validator.requireText(Constants.FIELD_LOCATION, location));
+        problem.setDescription(Validator.requireText(Constants.FIELD_DESCRIPTION, description));
+        problem.setCategory(category);
+        problem.setLastUpdated(LocalDate.now());
+        update(problem);
+    }
+
+    /** Instructor: deletes their own problem while it is still REPORTED. */
+    public void deleteByInstructor(String problemId, String instructorId) throws SdamsException {
+        findEditable(problemId, instructorId);
+        delete(problemId);
+    }
+
+    /** Returns the problems one instructor reported. */
+    public List<FacilityProblem> getByReporter(String instructorId) throws SdamsException {
+        List<FacilityProblem> results = new ArrayList<>();
+        for (FacilityProblem problem : getAll()) {
+            if (problem.getReportedBy().equals(instructorId)) {
+                results.add(problem);
+            }
+        }
+        return results;
+    }
+
+    // Once the officer starts work, the instructor can't change or delete it
+    private FacilityProblem findEditable(String problemId, String instructorId) throws SdamsException {
+        FacilityProblem problem = findById(problemId);
+        if (!problem.getReportedBy().equals(instructorId)) {
+            throw new BusinessRuleException(Constants.MSG_NOT_YOUR_RECORD);
+        }
+        if (!problem.isEditableByInstructor()) {
+            throw new BusinessRuleException(Constants.MSG_PROBLEM_LOCKED);
+        }
+        return problem;
     }
 }
