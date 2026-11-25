@@ -36,6 +36,9 @@ public abstract class BaseFormDialog { // OOP: abstract class
         formPanel.setOpaque(false);
     }
 
+    /** Adds the form's fields with addField(). Called once, when the dialog opens. */
+    protected abstract void addFields();
+
     /** Validates and saves through a service. Throw ValidationException for a bad field. */
     protected abstract void onSave() throws SdamsException;
 
@@ -46,6 +49,7 @@ public abstract class BaseFormDialog { // OOP: abstract class
 
     /** Shows the dialog and waits until it closes. Returns true if the user saved. */
     public boolean open() {
+        addFields(); // OOP: template method - each dialog adds its own fields
         dialog = new JDialog(SwingUtilities.getWindowAncestor(parent), title,
                 Dialog.ModalityType.APPLICATION_MODAL);
         JPanel content = new JPanel(new BorderLayout(0, Theme.GAP));

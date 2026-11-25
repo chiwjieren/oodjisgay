@@ -12,11 +12,25 @@ public class AppServices {
     // OOP: composition - the app's services live here
     private final UserService userService;
     private final AuthService authService;
+    private final ClassService classService;
+    private final BookingService bookingService;
+    private final PaymentService paymentService;
+    private final RatingService ratingService;
+    private final AttendanceService attendanceService;
+    private final EquipmentService equipmentService;
+    private final FacilityProblemService facilityProblemService;
 
     /** Creates all services with one shared FileHandler. */
     public AppServices(FileHandler fileHandler) {
         userService = new UserService(fileHandler);
         authService = new AuthService(userService);
+        classService = new ClassService(fileHandler);
+        bookingService = new BookingService(fileHandler);
+        paymentService = new PaymentService(fileHandler);
+        ratingService = new RatingService(fileHandler);
+        attendanceService = new AttendanceService(fileHandler);
+        equipmentService = new EquipmentService(fileHandler);
+        facilityProblemService = new FacilityProblemService(fileHandler);
     }
 
     /** Returns the user service. */
@@ -27,5 +41,40 @@ public class AppServices {
     /** Returns the auth service. */
     public AuthService getAuthService() {
         return authService;
+    }
+
+    /** Returns the class service. */
+    public ClassService getClassService() {
+        return classService;
+    }
+
+    /** Returns the booking service. */
+    public BookingService getBookingService() {
+        return bookingService;
+    }
+
+    /** Returns the payment service. */
+    public PaymentService getPaymentService() {
+        return paymentService;
+    }
+
+    /** Returns the rating service. */
+    public RatingService getRatingService() {
+        return ratingService;
+    }
+
+    /** Returns the attendance service. */
+    public AttendanceService getAttendanceService() {
+        return attendanceService;
+    }
+
+    /** Returns the equipment service. */
+    public EquipmentService getEquipmentService() {
+        return equipmentService;
+    }
+
+    /** Returns the facility problem service. */
+    public FacilityProblemService getFacilityProblemService() {
+        return facilityProblemService;
     }
 }

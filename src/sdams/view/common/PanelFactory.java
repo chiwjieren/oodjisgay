@@ -4,6 +4,9 @@ import javax.swing.JPanel;
 import sdams.model.User;
 import sdams.model.enums.MenuItem;
 import sdams.service.AppServices;
+import sdams.view.admin.PaymentRecordsPanel;
+import sdams.view.admin.StaffPanel;
+import sdams.view.admin.StudentsPanel;
 
 /**
  * Creates the screen for each sidebar item.
@@ -26,6 +29,12 @@ public class PanelFactory {
         switch (item) {
             case MY_PROFILE:
                 return new ProfilePanel(services, user);
+            case STAFF:
+                return new StaffPanel(services.getUserService());
+            case STUDENTS:
+                return new StudentsPanel(services.getUserService());
+            case PAYMENT_RECORDS:
+                return new PaymentRecordsPanel(services);
             default:
                 // Screens not built yet (Phase 3)
                 return new PlaceholderPanel(item.getDisplayName());

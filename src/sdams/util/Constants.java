@@ -48,6 +48,8 @@ public final class Constants { // OOP: final class, static final fields
     public static final int MAX_USERNAME_LENGTH = 20;
     public static final int MIN_PHONE_DIGITS = 9;
     public static final int MAX_PHONE_DIGITS = 12;
+    public static final int MIN_SCORE = 1;
+    public static final int MAX_SCORE = 5;
 
     // Default account, created when users.txt is empty
     public static final String DEFAULT_MANAGER_USERNAME = "manager";
@@ -69,6 +71,18 @@ public final class Constants { // OOP: final class, static final fields
     public static final String FIELD_STATUS = "Status";
     public static final String FIELD_DISCIPLINE = "Discipline";
     public static final String FIELD_BELT_LEVEL = "Belt level";
+    public static final String FIELD_TITLE = "Class title";
+    public static final String FIELD_DATE = "Date";
+    public static final String FIELD_START_TIME = "Start time";
+    public static final String FIELD_END_TIME = "End time";
+    public static final String FIELD_ROOM = "Room";
+    public static final String FIELD_CAPACITY = "Capacity";
+    public static final String FIELD_FEE = "Fee";
+    public static final String FIELD_SCORE = "Score (1 to 5)";
+    public static final String FIELD_QUANTITY = "Quantity";
+    public static final String FIELD_MIN_STOCK = "Minimum stock level";
+    public static final String FIELD_FROM = "From";
+    public static final String FIELD_TO = "To";
 
     // Messages (pack section 7)
     public static final String MSG_REQUIRED = "This field is required.";
@@ -87,6 +101,12 @@ public final class Constants { // OOP: final class, static final fields
     public static final String MSG_WHOLE_NUMBER_RANGE = "Enter a whole number from %d to %d.";
     public static final String MSG_AMOUNT = "Enter a valid amount.";
     public static final String MSG_CHOOSE = "Please choose an option.";
+    public static final String MSG_SCORE = "Score must be from 1 to 5.";
+    public static final String MSG_DATE_RANGE = "The From date must be on or before the To date.";
+    public static final String MSG_CONFIRM_DELETE = "Delete this record?";
+    public static final String MSG_CONFIRM_DEACTIVATE = "Delete this record?\nThe account will be set to Inactive "
+            + "so its history is kept, and it can no longer log in.";
+    public static final String MSG_ALREADY_INACTIVE = "This account is already inactive.";
     public static final String MSG_LOGIN_FAILED = "Invalid username or password.";
     public static final String MSG_LOGIN_EMPTY = "Enter your username and password.";
     public static final String MSG_ACCOUNT_INACTIVE = "This account is inactive. Contact an administrator.";

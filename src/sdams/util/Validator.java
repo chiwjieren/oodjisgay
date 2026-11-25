@@ -97,6 +97,14 @@ public final class Validator { // OOP: final class with static methods
         }
     }
 
+    /** An optional date filter: empty gives null, otherwise it must be a real dd/mm/yyyy date. */
+    public static LocalDate optionalDate(String field, String value) throws ValidationException {
+        if (optionalText(field, value).isEmpty()) {
+            return null;
+        }
+        return requireDate(field, value);
+    }
+
     /** A 24-hour time in hh:mm. */
     public static LocalTime requireTime(String field, String value) throws ValidationException {
         String text = requireText(field, value);

@@ -1,0 +1,4 @@
+RT001|U008|U004|CL001|5|Clear and patient teaching.|12/11/2026
+RT002|U010|U004|CL001|4|Good pace, a bit crowded.|12/11/2026
+RT003|U008|U005|CL002|4|Learnt two new throws.|19/11/2026
+RT004|U011|U005|CL009|3||17/10/2026

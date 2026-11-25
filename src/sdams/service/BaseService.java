@@ -1,5 +1,6 @@
 package sdams.service;
 
+import java.time.DateTimeException;
 import java.util.ArrayList;
 import java.util.List;
 import sdams.exception.FileFormatException;
@@ -33,6 +34,13 @@ public abstract class BaseService<T extends BaseEntity> { // OOP: abstract class
     /** Turns the parts of one line into an object. Each service writes its own. */
     protected abstract T parseLine(String[] parts) throws FileFormatException;
 
+    /** Throws if a line has the wrong number of fields. */
+    protected void checkFieldCount(String[] parts, int expected) throws FileFormatException {
+        if (parts.length != expected) {
+            throw new FileFormatException("Expected " + expected + " fields but found " + parts.length + ".");
+        }
+    }
+
     /** Runs after loading. Services that need to fix data (e.g. past classes) override it. */
     protected void afterLoad(List<T> items) throws SdamsException {
     }
@@ -49,8 +57,8 @@ public abstract class BaseService<T extends BaseEntity> { // OOP: abstract class
             }
             try {
                 items.add(parseLine(line.split(Constants.DELIMITER_REGEX, -1)));
-            } catch (FileFormatException e) {
-                // One bad line must not stop the app
+            } catch (FileFormatException | IllegalArgumentException | DateTimeException e) {
+                // A bad number, date or enum value in one line must not stop the app
                 System.err.println("Skipped line " + (i + 1) + " of " + fileName + ": " + e.getMessage());
             }
         }
@@ -66,6 +74,16 @@ public abstract class BaseService<T extends BaseEntity> { // OOP: abstract class
             }
         }
         throw new RecordNotFoundException(String.format(Constants.MSG_RECORD_NOT_FOUND, id));
+    }
+
+    /** Returns the record with this ID, or null if there is none. Used to show names in tables. */
+    public T findOrNull(String id) throws SdamsException {
+        for (T item : getAll()) {
+            if (item.getId().equals(id)) {
+                return item;
+            }
+        }
+        return null;
     }
 
     /** Returns records that contain the keyword. An empty keyword returns all. */
@@ -90,12 +108,15 @@ public abstract class BaseService<T extends BaseEntity> { // OOP: abstract class
     /** Replaces the record that has the same ID. */
     protected void update(T item) throws SdamsException {
         List<T> items = getAll();
-        int index = items.indexOf(item); // uses equals, so it finds the same ID
-        if (index < 0) {
-            throw new RecordNotFoundException(String.format(Constants.MSG_RECORD_NOT_FOUND, item.getId()));
+        // Compare IDs, not equals(): a user whose role changed is a different subclass
+        for (int i = 0; i < items.size(); i++) {
+            if (items.get(i).getId().equals(item.getId())) {
+                items.set(i, item);
+                saveAll(items);
+                return;
+            }
         }
-        items.set(index, item);
-        saveAll(items);
+        throw new RecordNotFoundException(String.format(Constants.MSG_RECORD_NOT_FOUND, item.getId()));
     }
 
     /** Removes the record with this ID. */

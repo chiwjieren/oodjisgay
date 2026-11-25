@@ -2,6 +2,7 @@ package sdams.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import sdams.exception.BusinessRuleException;
 import sdams.exception.FileFormatException;
 import sdams.exception.SdamsException;
 import sdams.exception.ValidationException;
@@ -84,6 +85,9 @@ public class UserService extends BaseService<User> { // OOP: inheritance
     /** Soft delete: the user can't log in, but their history stays. */
     public void deactivateUser(String id) throws SdamsException {
         User user = findById(id);
+        if (!user.isActive()) {
+            throw new BusinessRuleException(Constants.MSG_ALREADY_INACTIVE);
+        }
         user.setStatus(UserStatus.INACTIVE);
         update(user);
     }
@@ -107,6 +111,27 @@ public class UserService extends BaseService<User> { // OOP: inheritance
             }
         }
         return results;
+    }
+
+    /** Returns the staff an administrator manages: instructors, facilities and attendance officers. */
+    public List<User> getStaff() throws SdamsException {
+        List<User> results = new ArrayList<>();
+        for (User user : getAll()) {
+            Role role = user.getRole();
+            if (role == Role.INSTRUCTOR || role == Role.FACILITIES || role == Role.ATTENDANCE) {
+                results.add(user);
+            }
+        }
+        return results;
+    }
+
+    /** Returns the user's full name, or the ID if the user no longer exists. */
+    public String getName(String userId) throws SdamsException {
+        User user = findOrNull(userId);
+        if (user == null) {
+            return userId;
+        }
+        return user.getFullName();
     }
 
     // Instructors need a discipline and students a belt level

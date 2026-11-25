@@ -8,15 +8,14 @@ rem JDK 21+ has a "this-escape" warning that fires on every Swing screen; turn i
 set LINT=-Xlint:all,-serial
 javac --help-lint | findstr /c:"this-escape" >nul && set LINT=%LINT%,-this-escape
 
-javac --release 17 -encoding UTF-8 %LINT% -Werror -d bin ^
-  src\sdams\*.java ^
-  src\sdams\exception\*.java ^
-  src\sdams\model\*.java ^
-  src\sdams\model\enums\*.java ^
-  src\sdams\model\interfaces\*.java ^
-  src\sdams\service\*.java ^
-  src\sdams\util\*.java ^
-  src\sdams\view\common\*.java
+rem List every .java file under src (relative paths, so spaces in the folder name are fine)
+setlocal enabledelayedexpansion
+(for /r src %%f in (*.java) do (
+  set "file=%%f"
+  set "file=!file:%CD%\=!"
+  echo !file:\=/!
+)) > bin\sources.txt
+javac --release 17 -encoding UTF-8 %LINT% -Werror -d bin @bin\sources.txt
 if errorlevel 1 (
   echo BUILD FAILED
   exit /b 1

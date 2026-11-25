@@ -1,0 +1,4 @@
+FP001|U004|DAMAGED_MATS|Torn mat in the corner.|Dojo 1|23/11/2026|REPORTED|||23/11/2026
+FP002|U005|LIGHTING|Two ceiling lights keep flickering.|Dojo 2|19/11/2026|IN_PROGRESS|Farid Ismail|Replacement tubes ordered.|19/11/2026
+FP003|U006|AIR_CONDITIONING|Air-conditioning is not cooling.|Dojo 3|13/11/2026|RESOLVED|Farid Ismail|Gas refilled and tested.|13/11/2026
+FP004|U004|PLUMBING|Leaking tap in the changing room.|Changing room|24/11/2026|REPORTED|||24/11/2026

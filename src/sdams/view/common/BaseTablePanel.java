@@ -96,6 +96,16 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         return button;
     }
 
+    /** Returns true if any cell of the row contains the lower-case keyword. */
+    protected boolean rowContains(String[] row, String keyword) {
+        for (String cell : row) {
+            if (cell.toLowerCase().contains(keyword)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Returns the ID (first column) of the selected row, or null if nothing is selected. */
     protected String getSelectedId() {
         int viewRow = table.getSelectedRow();
