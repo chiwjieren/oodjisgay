@@ -66,6 +66,18 @@ public class FacilityProblemService extends BaseService<FacilityProblem> { // OO
         delete(problemId);
     }
 
+    /** Facilities Officer: updates the status, who it is assigned to and the remarks. */
+    public void updateByOfficer(String problemId, ProblemStatus status, String assignedTo, String remarks)
+            throws SdamsException {
+        FacilityProblem problem = findById(problemId);
+        Validator.requireSelected(Constants.FIELD_STATUS, status);
+        problem.setAssignedTo(Validator.optionalText(Constants.FIELD_ASSIGNED_TO, assignedTo));
+        problem.setRemarks(Validator.optionalText(Constants.FIELD_REMARKS, remarks));
+        problem.setStatus(status);
+        problem.setLastUpdated(LocalDate.now());
+        update(problem);
+    }
+
     /** Returns the problems one instructor reported. */
     public List<FacilityProblem> getByReporter(String instructorId) throws SdamsException {
         List<FacilityProblem> results = new ArrayList<>();

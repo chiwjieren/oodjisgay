@@ -96,6 +96,11 @@ public final class Constants { // OOP: final class, static final fields
     public static final String FIELD_COMMENT = "Comment";
     public static final String FIELD_CLASS = "Class";
     public static final String FIELD_STUDENT = "Student";
+    public static final String FIELD_NAME = "Name";
+    public static final String FIELD_CONDITION = "Condition";
+    public static final String FIELD_PROBLEM = "Problem";
+    public static final String FIELD_ASSIGNED_TO = "Assigned to";
+    public static final String FIELD_REMARKS = "Remarks";
 
     // Messages (pack section 7)
     public static final String MSG_REQUIRED = "This field is required.";

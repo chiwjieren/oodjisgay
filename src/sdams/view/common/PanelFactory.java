@@ -10,6 +10,9 @@ import sdams.view.attendance.AttendanceReportPanel;
 import sdams.view.attendance.TakeAttendancePanel;
 import sdams.view.admin.StaffPanel;
 import sdams.view.admin.StudentsPanel;
+import sdams.view.facilities.EquipmentPanel;
+import sdams.view.facilities.ManageProblemsPanel;
+import sdams.view.facilities.StockReportPanel;
 import sdams.view.instructor.InstructorProblemsPanel;
 import sdams.view.instructor.MyClassesPanel;
 import sdams.view.instructor.MyRatingsPanel;
@@ -65,6 +68,12 @@ public class PanelFactory {
                 return new AttendanceRecordsPanel(services, user.getId());
             case ATTENDANCE_REPORT:
                 return new AttendanceReportPanel(services.getAttendanceService());
+            case EQUIPMENT_INVENTORY:
+                return new EquipmentPanel(services.getEquipmentService());
+            case MANAGE_PROBLEMS:
+                return new ManageProblemsPanel(services);
+            case STOCK_REPORT:
+                return new StockReportPanel(services.getEquipmentService());
             default:
                 // Screens not built yet (Phase 3)
                 return new PlaceholderPanel(item.getDisplayName());
