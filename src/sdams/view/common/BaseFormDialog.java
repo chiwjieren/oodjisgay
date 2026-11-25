@@ -60,6 +60,10 @@ public abstract class BaseFormDialog { // OOP: abstract class
         content.add(buildButtons(), BorderLayout.SOUTH);
         dialog.add(content);
         dialog.pack();
+        // Forms with only short fields would pack too narrow to read
+        if (dialog.getWidth() < Theme.DIALOG_MIN_WIDTH) {
+            dialog.setSize(Theme.DIALOG_MIN_WIDTH, dialog.getHeight());
+        }
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true); // blocks until the dialog closes
         return saved;

@@ -19,6 +19,7 @@ public class AppServices {
     private final AttendanceService attendanceService;
     private final EquipmentService equipmentService;
     private final FacilityProblemService facilityProblemService;
+    private final ReportService reportService;
 
     /** Creates all services with one shared FileHandler. */
     public AppServices(FileHandler fileHandler) {
@@ -31,6 +32,7 @@ public class AppServices {
         ratingService = new RatingService(fileHandler, classService, attendanceService);
         equipmentService = new EquipmentService(fileHandler);
         facilityProblemService = new FacilityProblemService(fileHandler);
+        reportService = new ReportService(paymentService, bookingService, classService);
     }
 
     /** Returns the user service. */
@@ -76,5 +78,10 @@ public class AppServices {
     /** Returns the facility problem service. */
     public FacilityProblemService getFacilityProblemService() {
         return facilityProblemService;
+    }
+
+    /** Returns the report service. */
+    public ReportService getReportService() {
+        return reportService;
     }
 }

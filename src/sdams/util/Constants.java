@@ -50,6 +50,8 @@ public final class Constants { // OOP: final class, static final fields
     public static final int MAX_PHONE_DIGITS = 12;
     public static final int MIN_SCORE = 1;
     public static final int MAX_SCORE = 5;
+    public static final int MIN_YEAR = 2000;
+    public static final int MAX_YEAR = 2100;
 
     // Default account, created when users.txt is empty
     public static final String DEFAULT_MANAGER_USERNAME = "manager";
@@ -101,6 +103,9 @@ public final class Constants { // OOP: final class, static final fields
     public static final String FIELD_PROBLEM = "Problem";
     public static final String FIELD_ASSIGNED_TO = "Assigned to";
     public static final String FIELD_REMARKS = "Remarks";
+    public static final String FIELD_VIEW = "View";
+    public static final String FIELD_MONTH = "Month";
+    public static final String FIELD_YEAR = "Year";
 
     // Messages (pack section 7)
     public static final String MSG_REQUIRED = "This field is required.";

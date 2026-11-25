@@ -41,6 +41,7 @@ public final class Theme {
     public static final int SEARCH_COLUMNS = 18;
     public static final int BUTTON_PAD_Y = 8;
     public static final int BUTTON_PAD_X = 16;
+    public static final int DIALOG_MIN_WIDTH = 520;
 
     private Theme() {
     }

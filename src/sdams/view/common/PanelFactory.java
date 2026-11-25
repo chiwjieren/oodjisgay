@@ -16,6 +16,9 @@ import sdams.view.facilities.StockReportPanel;
 import sdams.view.instructor.InstructorProblemsPanel;
 import sdams.view.instructor.MyClassesPanel;
 import sdams.view.instructor.MyRatingsPanel;
+import sdams.view.manager.AdministratorsPanel;
+import sdams.view.manager.RevenueReportPanel;
+import sdams.view.manager.StaffReportPanel;
 import sdams.view.student.BookClassesPanel;
 import sdams.view.student.MyBookingsPanel;
 import sdams.view.student.PaymentsPanel;
@@ -74,6 +77,12 @@ public class PanelFactory {
                 return new ManageProblemsPanel(services);
             case STOCK_REPORT:
                 return new StockReportPanel(services.getEquipmentService());
+            case ADMINISTRATORS:
+                return new AdministratorsPanel(services.getUserService());
+            case STAFF_REPORT:
+                return new StaffReportPanel(services);
+            case REVENUE_REPORT:
+                return new RevenueReportPanel(services.getReportService());
             default:
                 // Screens not built yet (Phase 3)
                 return new PlaceholderPanel(item.getDisplayName());
