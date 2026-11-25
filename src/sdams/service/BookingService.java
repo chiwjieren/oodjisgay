@@ -1,9 +1,12 @@
 package sdams.service;
 
+import java.util.ArrayList;
 import java.util.List;
+import sdams.exception.BusinessRuleException;
 import sdams.exception.FileFormatException;
 import sdams.exception.SdamsException;
 import sdams.model.Booking;
+import sdams.model.ClassSession;
 import sdams.model.enums.BookingStatus;
 import sdams.util.Constants;
 import sdams.util.DateUtil;
@@ -47,6 +50,70 @@ public class BookingService extends BaseService<Booking> { // OOP: inheritance
         return count;
     }
 
+    /** Returns every booking of one student. */
+    public List<Booking> getByStudent(String studentId) throws SdamsException {
+        List<Booking> results = new ArrayList<>();
+        for (Booking booking : getAll()) {
+            if (booking.getStudentId().equals(studentId)) {
+                results.add(booking);
+            }
+        }
+        return results;
+    }
+
+    /** Returns the student's active bookings that have no payment yet. */
+    public List<Booking> getUnpaidBookings(String studentId) throws SdamsException {
+        List<Booking> results = new ArrayList<>();
+        for (Booking booking : getByStudent(studentId)) {
+            if (booking.isBooked() && !paymentService.isPaid(booking.getId())) {
+                results.add(booking);
+            }
+        }
+        return results;
+    }
+
+    /** Books a class for a student. The class becomes FULL when the last seat is taken. */
+    public Booking bookClass(String studentId, String classId) throws SdamsException {
+        ClassSession classSession = classService.findById(classId);
+        checkCanBook(classSession);
+        checkNotAlreadyBooked(studentId, classId);
+        Booking booking = new Booking(nextId(), studentId, classId);
+        add(booking);
+        classService.updateSeatStatus(classId, countActiveBookings(classId));
+        return booking;
+    }
+
+    /** Moves a booking to another class of the same discipline. The booking ID and payment stay. */
+    public void reschedule(String bookingId, String studentId, String newClassId) throws SdamsException {
+        Booking booking = findOwnActiveBooking(bookingId, studentId);
+        ClassSession oldClass = classService.findById(booking.getClassId());
+        ClassSession newClass = classService.findById(newClassId);
+        checkNotStarted(oldClass);
+        if (oldClass.getId().equals(newClassId)) {
+            throw new BusinessRuleException(Constants.MSG_SAME_CLASS);
+        }
+        if (oldClass.getDiscipline() != newClass.getDiscipline()) {
+            throw new BusinessRuleException(Constants.MSG_SAME_DISCIPLINE);
+        }
+        checkCanBook(newClass);
+        checkNotAlreadyBooked(studentId, newClassId);
+        booking.setClassId(newClassId);
+        update(booking);
+        // One seat frees up in the old class and one is taken in the new class
+        classService.updateSeatStatus(oldClass.getId(), countActiveBookings(oldClass.getId()));
+        classService.updateSeatStatus(newClassId, countActiveBookings(newClassId));
+    }
+
+    /** Cancels a student's booking and refunds its payment, if it was paid. */
+    public void cancelBooking(String bookingId, String studentId) throws SdamsException {
+        Booking booking = findOwnActiveBooking(bookingId, studentId);
+        checkNotStarted(classService.findById(booking.getClassId()));
+        booking.setStatus(BookingStatus.CANCELLED);
+        update(booking);
+        paymentService.refundForBooking(bookingId);
+        classService.updateSeatStatus(booking.getClassId(), countActiveBookings(booking.getClassId()));
+    }
+
     /** Cancels a class, cancels its bookings and refunds their payments. */
     public void cancelClass(String classId) throws SdamsException {
         classService.markCancelled(classId);
@@ -58,5 +125,44 @@ public class BookingService extends BaseService<Booking> { // OOP: inheritance
             }
         }
         saveAll(bookings);
+    }
+
+    /** Returns the booking if it belongs to this student and is still BOOKED. */
+    public Booking findOwnActiveBooking(String bookingId, String studentId) throws SdamsException {
+        Booking booking = findById(bookingId);
+        if (!booking.getStudentId().equals(studentId)) {
+            throw new BusinessRuleException(Constants.MSG_NOT_YOUR_RECORD);
+        }
+        if (!booking.isBooked()) {
+            throw new BusinessRuleException(Constants.MSG_BOOKING_CANCELLED);
+        }
+        return booking;
+    }
+
+    // Pack §7: a class can't be booked once it is full, cancelled or in the past
+    private void checkCanBook(ClassSession classSession) throws BusinessRuleException {
+        checkNotStarted(classSession);
+        switch (classSession.getStatus()) {
+            case FULL:
+                throw new BusinessRuleException(Constants.MSG_CLASS_FULL);
+            case CANCELLED:
+                throw new BusinessRuleException(Constants.MSG_CLASS_CANCELLED);
+            default:
+                break;
+        }
+    }
+
+    private void checkNotStarted(ClassSession classSession) throws BusinessRuleException {
+        if (classSession.isPast()) {
+            throw new BusinessRuleException(Constants.MSG_CLASS_STARTED);
+        }
+    }
+
+    private void checkNotAlreadyBooked(String studentId, String classId) throws SdamsException {
+        for (Booking booking : getByStudent(studentId)) {
+            if (booking.getClassId().equals(classId) && booking.isBooked()) {
+                throw new BusinessRuleException(Constants.MSG_ALREADY_BOOKED);
+            }
+        }
     }
 }

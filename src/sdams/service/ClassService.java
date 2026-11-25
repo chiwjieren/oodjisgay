@@ -108,6 +108,30 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
         return results;
     }
 
+    /** Returns classes that haven't started and aren't cancelled (OPEN or FULL). */
+    public List<ClassSession> getUpcomingClasses() throws SdamsException {
+        List<ClassSession> results = new ArrayList<>();
+        for (ClassSession classSession : getAll()) {
+            if (isOpenOrFull(classSession)) {
+                results.add(classSession);
+            }
+        }
+        return results;
+    }
+
+    /** Returns OPEN classes of the same discipline, other than the current one, for a reschedule. */
+    public List<ClassSession> getRescheduleChoices(ClassSession current) throws SdamsException {
+        List<ClassSession> results = new ArrayList<>();
+        for (ClassSession classSession : getAll()) {
+            if (classSession.getStatus() == ClassStatus.OPEN
+                    && classSession.getDiscipline() == current.getDiscipline()
+                    && !classSession.getId().equals(current.getId())) {
+                results.add(classSession);
+            }
+        }
+        return results;
+    }
+
     /** Returns the class title, or the ID if the class no longer exists. */
     public String getTitle(String classId) throws SdamsException {
         ClassSession classSession = findOrNull(classId);

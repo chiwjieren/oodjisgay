@@ -47,7 +47,7 @@ public class MyClassesPanel extends BaseTablePanel { // OOP: inheritance
                 rows.add(new String[] {classSession.getId(), classSession.getTitle(),
                     classSession.getDiscipline().getDisplayName(), DateUtil.formatDate(classSession.getDate()),
                     classSession.getTimeText(), classSession.getRoom(),
-                    booked + " / " + classSession.getCapacity(), classSession.getStatus().name()});
+                    classSession.getSeatsText(booked), classSession.getStatus().name()});
             }
         }
         return rows;

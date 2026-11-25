@@ -44,7 +44,7 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
 
     /** Builds the layout. itemName is used in "Showing 5 students". */
     protected BaseTablePanel(String title, String subtitle, String[] columnNames, String itemName) {
-        super(new BorderLayout(0, Theme.GAP));
+        super(new BorderLayout(Theme.GAP, Theme.GAP));
         this.itemName = itemName;
         UiHelper.pagePadding(this);
 
@@ -60,9 +60,14 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setRowSorter(new TableRowSorter<>(tableModel)); // EXTRA: click-to-sort tables
 
-        add(buildTop(title, subtitle), BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
-        add(buildBottom(), BorderLayout.SOUTH);
+        // Heading on top; filters, table and buttons below it; an optional side form on the left
+        add(UiHelper.heading(title, subtitle), BorderLayout.NORTH);
+        JPanel main = new JPanel(new BorderLayout(0, Theme.GAP));
+        main.setOpaque(false);
+        main.add(buildTop(), BorderLayout.NORTH);
+        main.add(new JScrollPane(table), BorderLayout.CENTER);
+        main.add(buildBottom(), BorderLayout.SOUTH);
+        add(main, BorderLayout.CENTER);
     }
 
     /** Returns the table rows that match the lower-case keyword. */
@@ -72,9 +77,15 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
     protected void clearFilters() {
     }
 
-    // OOP: template method - the steps are fixed, loadRows() differs per screen
+    /** Reloads the screen when it is shown or after a change. Screens with a side form also reload it. */
     @Override
     public void refresh() {
+        reloadTable();
+    }
+
+    // OOP: template method - the steps are fixed, loadRows() differs per screen
+    /** Reloads only the table, e.g. when the search text or a filter changes. */
+    protected final void reloadTable() {
         try {
             List<String[]> rows = loadRows(searchField.getText().trim().toLowerCase());
             tableModel.setRowCount(0);
@@ -106,7 +117,7 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         }
         addFilter(label, box);
         comboFilters.add(box);
-        box.addActionListener(e -> refresh());
+        box.addActionListener(e -> reloadTable());
         return box;
     }
 
@@ -119,6 +130,14 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
     /** Adds a summary card (e.g. "Total ratings") above the table. */
     protected void addSummaryCard(SummaryCard card) {
         summaryBar.add(card);
+    }
+
+    /** Puts a form card (e.g. "Make a payment") on the left of the table. */
+    protected void addSidePanel(JComponent sidePanel) {
+        JPanel holder = new JPanel(new BorderLayout());
+        holder.setOpaque(false);
+        holder.add(sidePanel, BorderLayout.NORTH); // keeps the card at its natural height
+        add(holder, BorderLayout.WEST);
     }
 
     /** Adds a button to the bar under the table. */
@@ -149,10 +168,9 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         return (String) tableModel.getValueAt(modelRow, 0);
     }
 
-    private JPanel buildTop(String title, String subtitle) {
+    private JPanel buildTop() {
         JPanel top = new JPanel(new BorderLayout(0, Theme.GAP));
         top.setOpaque(false);
-        top.add(UiHelper.heading(title, subtitle), BorderLayout.NORTH);
 
         filterBar.setOpaque(false);
         JPanel searchBlock = new JPanel(new GridLayout(2, 1));
@@ -171,7 +189,7 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         searchField.addKeyListener(new KeyAdapter() {
             @Override
             public void keyReleased(KeyEvent e) {
-                refresh();
+                reloadTable();
             }
         });
         return top;
@@ -193,6 +211,6 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
             box.setSelectedIndex(0);
         }
         clearFilters();
-        refresh();
+        reloadTable();
     }
 }

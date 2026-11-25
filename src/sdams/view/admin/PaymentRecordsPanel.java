@@ -44,8 +44,8 @@ public class PaymentRecordsPanel extends BaseTablePanel { // OOP: inheritance
         addFilter(Constants.FIELD_TO, toField);
         statusFilter = addComboFilter("Status", PaymentStatus.values());
         // Dates apply on Enter, so half-typed dates don't show errors
-        fromField.addActionListener(e -> refresh());
-        toField.addActionListener(e -> refresh());
+        fromField.addActionListener(e -> reloadTable());
+        toField.addActionListener(e -> reloadTable());
     }
 
     @Override

@@ -86,6 +86,14 @@ public final class Constants { // OOP: final class, static final fields
     public static final String FIELD_DESCRIPTION = "Description";
     public static final String FIELD_FROM = "From";
     public static final String FIELD_TO = "To";
+    public static final String FIELD_BOOKING_TO_PAY = "Booking to pay";
+    public static final String FIELD_AMOUNT = "Amount";
+    public static final String FIELD_PAYMENT_METHOD = "Payment method";
+    public static final String FIELD_CURRENT_CLASS = "Current class";
+    public static final String FIELD_NEW_CLASS = "New class";
+    public static final String FIELD_ATTENDED_CLASS = "Attended class";
+    public static final String FIELD_INSTRUCTOR = "Instructor";
+    public static final String FIELD_COMMENT = "Comment";
 
     // Messages (pack section 7)
     public static final String MSG_REQUIRED = "This field is required.";
@@ -117,6 +125,21 @@ public final class Constants { // OOP: final class, static final fields
     public static final String MSG_PROBLEM_LOCKED = "This problem is already being handled, so it can't be changed.";
     public static final String MSG_NOT_YOUR_RECORD = "You can only change your own records.";
     public static final String MSG_ALREADY_INACTIVE = "This account is already inactive.";
+    public static final String MSG_CLASS_FULL = "This class is full.";
+    public static final String MSG_CLASS_CANCELLED = "This class has been cancelled.";
+    public static final String MSG_CLASS_STARTED = "This class has already started.";
+    public static final String MSG_ALREADY_BOOKED = "You have already booked this class.";
+    public static final String MSG_BOOKING_CANCELLED = "This booking is already cancelled.";
+    public static final String MSG_SAME_DISCIPLINE = "You can only move to a class of the same discipline.";
+    public static final String MSG_SAME_CLASS = "Choose a different class.";
+    public static final String MSG_ALREADY_PAID = "This booking is already paid.";
+    public static final String MSG_RATE_ATTENDED = "You can rate only classes you attended.";
+    public static final String MSG_ALREADY_RATED = "You have already rated this class.";
+    public static final String MSG_BOOKED = "Class booked. You can pay for it on the Payments screen.";
+    public static final String MSG_PAID = "Payment saved.";
+    public static final String MSG_RATED = "Thank you. Your rating was saved.";
+    public static final String MSG_CONFIRM_CANCEL_BOOKING = "Cancel this booking?\nIf it is paid, "
+            + "the payment will be refunded.";
     public static final String MSG_LOGIN_FAILED = "Invalid username or password.";
     public static final String MSG_LOGIN_EMPTY = "Enter your username and password.";
     public static final String MSG_ACCOUNT_INACTIVE = "This account is inactive. Contact an administrator.";

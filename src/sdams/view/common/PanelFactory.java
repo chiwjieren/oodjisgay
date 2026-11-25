@@ -10,6 +10,10 @@ import sdams.view.admin.StudentsPanel;
 import sdams.view.instructor.InstructorProblemsPanel;
 import sdams.view.instructor.MyClassesPanel;
 import sdams.view.instructor.MyRatingsPanel;
+import sdams.view.student.BookClassesPanel;
+import sdams.view.student.MyBookingsPanel;
+import sdams.view.student.PaymentsPanel;
+import sdams.view.student.RateInstructorPanel;
 
 /**
  * Creates the screen for each sidebar item.
@@ -44,6 +48,14 @@ public class PanelFactory {
                 return new InstructorProblemsPanel(services.getFacilityProblemService(), user.getId());
             case MY_RATINGS:
                 return new MyRatingsPanel(services, user.getId());
+            case BOOK_CLASSES:
+                return new BookClassesPanel(services, user.getId());
+            case MY_BOOKINGS:
+                return new MyBookingsPanel(services, user.getId());
+            case PAYMENTS:
+                return new PaymentsPanel(services, user.getId());
+            case RATE_INSTRUCTOR:
+                return new RateInstructorPanel(services, user.getId());
             default:
                 // Screens not built yet (Phase 3)
                 return new PlaceholderPanel(item.getDisplayName());

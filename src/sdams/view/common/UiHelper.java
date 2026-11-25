@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
+import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -98,5 +99,17 @@ public final class UiHelper {
                 BorderFactory.createLineBorder(Theme.BORDER),
                 BorderFactory.createEmptyBorder(Theme.PADDING, Theme.PADDING, Theme.PADDING, Theme.PADDING)));
         return content;
+    }
+
+    /** Form card: heading on top, fields in the middle, button at the bottom. */
+    public static JPanel formCard(String heading, JPanel fields, JButton button) {
+        fields.setOpaque(false);
+        JPanel content = new JPanel(new BorderLayout(0, Theme.GAP));
+        JLabel headingLabel = new JLabel(heading);
+        headingLabel.setFont(Theme.HEADING_FONT);
+        content.add(headingLabel, BorderLayout.NORTH);
+        content.add(fields, BorderLayout.CENTER);
+        content.add(button, BorderLayout.SOUTH);
+        return card(content);
     }
 }

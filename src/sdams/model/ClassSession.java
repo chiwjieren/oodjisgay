@@ -71,6 +71,11 @@ public class ClassSession extends BaseEntity { // OOP: inheritance
         return DateUtil.formatTime(startTime) + " - " + DateUtil.formatTime(endTime);
     }
 
+    /** Returns the seats text, e.g. 3 / 10, for the number of students booked. */
+    public String getSeatsText(int bookedSeats) {
+        return bookedSeats + " / " + capacity;
+    }
+
     @Override
     public String toFileLine() {
         return String.join(Constants.DELIMITER, getId(), instructorId, title, discipline.name(),

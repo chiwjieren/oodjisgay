@@ -59,7 +59,7 @@ public class ProfilePanel extends JPanel implements Refreshable { // EXTRA: My P
         addField(fields, Constants.FIELD_USERNAME, usernameField);
         JButton saveButton = Theme.primaryButton("Save changes");
         saveButton.addActionListener(e -> saveDetails());
-        return makeCard("Account details", fields, saveButton);
+        return UiHelper.formCard("Account details", fields, saveButton);
     }
 
     private JPanel buildPasswordCard() {
@@ -69,17 +69,7 @@ public class ProfilePanel extends JPanel implements Refreshable { // EXTRA: My P
         addField(fields, Constants.FIELD_CONFIRM_PASSWORD, confirmPasswordField);
         JButton updateButton = Theme.primaryButton("Update password");
         updateButton.addActionListener(e -> changePassword());
-        return makeCard("Change password", fields, updateButton);
-    }
-
-    // Heading on top, fields in the middle, button at the bottom
-    private JPanel makeCard(String heading, JPanel fields, JButton button) {
-        fields.setOpaque(false);
-        JPanel card = new JPanel(new BorderLayout(0, Theme.GAP));
-        card.add(UiHelper.fieldLabel(heading), BorderLayout.NORTH);
-        card.add(fields, BorderLayout.CENTER);
-        card.add(button, BorderLayout.SOUTH);
-        return UiHelper.card(card);
+        return UiHelper.formCard("Change password", fields, updateButton);
     }
 
     private void addField(JPanel fields, String label, JTextField field) {

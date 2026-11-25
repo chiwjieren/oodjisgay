@@ -1,0 +1,92 @@
+package sdams.view.student;
+
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JComboBox;
+import sdams.exception.SdamsException;
+import sdams.model.Booking;
+import sdams.model.ClassSession;
+import sdams.model.enums.BookingStatus;
+import sdams.service.AppServices;
+import sdams.util.Constants;
+import sdams.util.DateUtil;
+import sdams.view.common.BaseTablePanel;
+import sdams.view.common.Theme;
+import sdams.view.common.UiHelper;
+
+/**
+ * Student: view, reschedule and cancel their bookings.
+ *
+ * @author Player C
+ */
+public class MyBookingsPanel extends BaseTablePanel { // OOP: inheritance
+
+    private static final String[] COLUMNS = {"Booking ID", "Class", "Instructor", "Date", "Time", "Status"};
+
+    private final AppServices services;
+    private final String studentId;
+    private final JComboBox<String> statusFilter = addComboFilter(Constants.FIELD_STATUS, BookingStatus.values());
+
+    /** Builds the screen for one student. */
+    public MyBookingsPanel(AppServices services, String studentId) {
+        super("My Bookings", "View, reschedule and cancel your booked classes.", COLUMNS, "bookings");
+        this.services = services;
+        this.studentId = studentId;
+        addButton(Theme.primaryButton("Reschedule selected")).addActionListener(e -> reschedule());
+        addButton(Theme.dangerButton("Cancel booking")).addActionListener(e -> cancelBooking());
+    }
+
+    @Override
+    protected List<String[]> loadRows(String keyword) throws SdamsException {
+        List<String[]> rows = new ArrayList<>();
+        for (Booking booking : services.getBookingService().getByStudent(studentId)) {
+            if (!comboMatches(statusFilter, booking.getStatus())) {
+                continue;
+            }
+            ClassSession classSession = services.getClassService().findById(booking.getClassId());
+            String[] row = {booking.getId(), classSession.getTitle(),
+                services.getUserService().getName(classSession.getInstructorId()),
+                DateUtil.formatDate(classSession.getDate()), classSession.getTimeText(),
+                booking.getStatus().name()};
+            if (rowContains(row, keyword)) {
+                rows.add(row);
+            }
+        }
+        return rows;
+    }
+
+    private void reschedule() {
+        String bookingId = getSelectedId();
+        if (bookingId == null) {
+            return;
+        }
+        try {
+            // Check first, so the student doesn't pick a new class for a booking that can't move
+            Booking booking = services.getBookingService().findOwnActiveBooking(bookingId, studentId);
+            ClassSession current = services.getClassService().findById(booking.getClassId());
+            if (current.isPast()) {
+                UiHelper.showError(this, Constants.MSG_CLASS_STARTED);
+                return;
+            }
+            if (new RescheduleDialog(this, services, booking, current).open()) {
+                refresh();
+            }
+        } catch (SdamsException e) {
+            UiHelper.showError(this, e.getMessage());
+        }
+    }
+
+    // A paid booking is refunded (see BookingService.cancelBooking)
+    private void cancelBooking() {
+        String bookingId = getSelectedId();
+        if (bookingId == null || !UiHelper.confirm(this, Constants.MSG_CONFIRM_CANCEL_BOOKING)) {
+            return;
+        }
+        try {
+            services.getBookingService().cancelBooking(bookingId, studentId);
+            refresh();
+        } catch (SdamsException e) {
+            UiHelper.showError(this, e.getMessage());
+        }
+    }
+}
