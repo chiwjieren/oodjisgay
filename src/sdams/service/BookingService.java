@@ -41,13 +41,7 @@ public class BookingService extends BaseService<Booking> { // OOP: inheritance
 
     /** Returns how many active (BOOKED) bookings a class has. */
     public int countActiveBookings(String classId) throws SdamsException {
-        int count = 0;
-        for (Booking booking : getAll()) {
-            if (booking.getClassId().equals(classId) && booking.isBooked()) {
-                count++;
-            }
-        }
-        return count;
+        return getActiveByClass(classId).size();
     }
 
     /** Returns every booking of one student. */
@@ -55,6 +49,17 @@ public class BookingService extends BaseService<Booking> { // OOP: inheritance
         List<Booking> results = new ArrayList<>();
         for (Booking booking : getAll()) {
             if (booking.getStudentId().equals(studentId)) {
+                results.add(booking);
+            }
+        }
+        return results;
+    }
+
+    /** Returns the active (BOOKED) bookings of one class. */
+    public List<Booking> getActiveByClass(String classId) throws SdamsException {
+        List<Booking> results = new ArrayList<>();
+        for (Booking booking : getAll()) {
+            if (booking.getClassId().equals(classId) && booking.isBooked()) {
                 results.add(booking);
             }
         }

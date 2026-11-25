@@ -94,6 +94,8 @@ public final class Constants { // OOP: final class, static final fields
     public static final String FIELD_ATTENDED_CLASS = "Attended class";
     public static final String FIELD_INSTRUCTOR = "Instructor";
     public static final String FIELD_COMMENT = "Comment";
+    public static final String FIELD_CLASS = "Class";
+    public static final String FIELD_STUDENT = "Student";
 
     // Messages (pack section 7)
     public static final String MSG_REQUIRED = "This field is required.";
@@ -138,6 +140,9 @@ public final class Constants { // OOP: final class, static final fields
     public static final String MSG_BOOKED = "Class booked. You can pay for it on the Payments screen.";
     public static final String MSG_PAID = "Payment saved.";
     public static final String MSG_RATED = "Thank you. Your rating was saved.";
+    public static final String MSG_ATTENDANCE_TOO_EARLY = "Attendance can only be taken for classes dated today or earlier.";
+    public static final String MSG_ATTENDANCE_SAVED = "Attendance saved.";
+    public static final String MSG_NO_BOOKINGS = "This class has no booked students.";
     public static final String MSG_CONFIRM_CANCEL_BOOKING = "Cancel this booking?\nIf it is paid, "
             + "the payment will be refunded.";
     public static final String MSG_LOGIN_FAILED = "Invalid username or password.";

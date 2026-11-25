@@ -5,6 +5,9 @@ import sdams.model.User;
 import sdams.model.enums.MenuItem;
 import sdams.service.AppServices;
 import sdams.view.admin.PaymentRecordsPanel;
+import sdams.view.attendance.AttendanceRecordsPanel;
+import sdams.view.attendance.AttendanceReportPanel;
+import sdams.view.attendance.TakeAttendancePanel;
 import sdams.view.admin.StaffPanel;
 import sdams.view.admin.StudentsPanel;
 import sdams.view.instructor.InstructorProblemsPanel;
@@ -56,6 +59,12 @@ public class PanelFactory {
                 return new PaymentsPanel(services, user.getId());
             case RATE_INSTRUCTOR:
                 return new RateInstructorPanel(services, user.getId());
+            case TAKE_ATTENDANCE:
+                return new TakeAttendancePanel(services, user.getId());
+            case ATTENDANCE_RECORDS:
+                return new AttendanceRecordsPanel(services, user.getId());
+            case ATTENDANCE_REPORT:
+                return new AttendanceReportPanel(services.getAttendanceService());
             default:
                 // Screens not built yet (Phase 3)
                 return new PlaceholderPanel(item.getDisplayName());

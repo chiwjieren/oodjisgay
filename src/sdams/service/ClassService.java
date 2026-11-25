@@ -119,6 +119,18 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
         return results;
     }
 
+    /** Returns classes dated today or earlier that weren't cancelled, for taking attendance. */
+    public List<ClassSession> getClassesForAttendance() throws SdamsException {
+        List<ClassSession> results = new ArrayList<>();
+        for (ClassSession classSession : getAll()) {
+            if (classSession.getStatus() != ClassStatus.CANCELLED
+                    && !classSession.getDate().isAfter(LocalDate.now())) {
+                results.add(classSession);
+            }
+        }
+        return results;
+    }
+
     /** Returns OPEN classes of the same discipline, other than the current one, for a reschedule. */
     public List<ClassSession> getRescheduleChoices(ClassSession current) throws SdamsException {
         List<ClassSession> results = new ArrayList<>();
