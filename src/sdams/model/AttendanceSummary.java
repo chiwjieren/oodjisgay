@@ -1,6 +1,7 @@
 package sdams.model;
 
 import sdams.model.enums.AttendanceStatus;
+import sdams.model.interfaces.Reportable;
 
 /**
  * Attendance totals for one student or one class, used by the attendance report.
@@ -8,7 +9,7 @@ import sdams.model.enums.AttendanceStatus;
  *
  * @author Player C
  */
-public class AttendanceSummary {
+public class AttendanceSummary implements Reportable { // OOP: interface - it can be exported to CSV
 
     private final String name;
     private int present;
@@ -35,6 +36,12 @@ public class AttendanceSummary {
             default:
                 break;
         }
+    }
+
+    // OOP: overriding - the CSV line for this summary
+    @Override
+    public String[] toReportRow() {
+        return new String[] {name, String.valueOf(getAttended()), String.valueOf(absent), String.valueOf(late)};
     }
 
     /** Returns the student's name or the class title. */

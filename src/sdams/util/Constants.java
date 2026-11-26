@@ -25,6 +25,8 @@ public final class Constants { // OOP: final class, static final fields
         RATINGS_FILE, ATTENDANCE_FILE, EQUIPMENT_FILE, PROBLEMS_FILE
     };
     public static final String DELIMITER = "|";
+    public static final String EXPORTS_FOLDER = "exports";
+    public static final String CSV_EXTENSION = ".csv";
     public static final String DELIMITER_REGEX = "\\|";
 
     // ID prefixes
@@ -169,6 +171,8 @@ public final class Constants { // OOP: final class, static final fields
     public static final String MSG_PASSWORD_CHANGED = "Your password was changed.";
     public static final String MSG_CONFIRM_LOGOUT = "Log out of SDAMS?";
     public static final String TIP_PASSWORD_IN_PROFILE = "The user changes their own password in My Profile.";
+    public static final String MSG_EXPORTED = "Saved to %s";
+    public static final String MSG_NOTHING_TO_EXPORT = "There are no rows to export.";
     public static final String MSG_ATTENDANCE_SAVED = "Attendance saved.";
     public static final String MSG_NO_BOOKINGS = "This class has no booked students.";
     public static final String MSG_CONFIRM_CANCEL_BOOKING = "Cancel this booking?\nIf it is paid, "
