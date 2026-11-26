@@ -1,11 +1,14 @@
 package sdams.model;
 
+import sdams.model.interfaces.Reportable;
+import sdams.util.MoneyUtil;
+
 /**
  * One line of the revenue report: a class's paid registrations and revenue in a period.
  *
  * @author Player H
  */
-public class RevenueRow {
+public class RevenueRow implements Reportable { // OOP: interface - the same CSV export as attendance
 
     private final String period;
     private final String classTitle;
@@ -22,6 +25,12 @@ public class RevenueRow {
     public void addPayment(double amount) {
         registrations++;
         revenue += amount;
+    }
+
+    // OOP: overriding - the CSV line (and table row); a plain amount so Excel can add it up
+    @Override
+    public String[] toReportRow() {
+        return new String[] {period, classTitle, String.valueOf(registrations), MoneyUtil.formatAmount(revenue)};
     }
 
     /** Returns the period, e.g. 11/2026 or 2026. */

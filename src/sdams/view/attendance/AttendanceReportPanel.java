@@ -1,19 +1,16 @@
 package sdams.view.attendance;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JComboBox;
-import javax.swing.JFileChooser;
 import sdams.exception.SdamsException;
 import sdams.model.AttendanceSummary;
 import sdams.service.AttendanceService;
 import sdams.util.Constants;
-import sdams.util.CsvExporter;
 import sdams.view.common.BaseTablePanel;
+import sdams.view.common.CsvSaveDialog;
 import sdams.view.common.SummaryCard;
 import sdams.view.common.Theme;
-import sdams.view.common.UiHelper;
 
 /**
  * Attendance Officer: totals attended, absent and late, by student or by class.
@@ -78,26 +75,8 @@ public class AttendanceReportPanel extends BaseTablePanel { // OOP: inheritance
 
     // EXTRA: attendance report CSV export - saves exactly the rows on screen
     private void exportCsv() {
-        if (shownSummaries.isEmpty()) {
-            UiHelper.showError(this, Constants.MSG_NOTHING_TO_EXPORT);
-            return;
-        }
         String groupName = ((String) groupBox.getSelectedItem()).toLowerCase();
-        JFileChooser chooser = new JFileChooser(new File(Constants.EXPORTS_FOLDER));
-        chooser.setSelectedFile(new File(Constants.EXPORTS_FOLDER, FILE_PREFIX + groupName + Constants.CSV_EXTENSION));
-        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
-            return; // the user pressed Cancel
-        }
-        File file = chooser.getSelectedFile();
-        if (!file.getName().toLowerCase().endsWith(Constants.CSV_EXTENSION)) {
-            file = new File(file.getPath() + Constants.CSV_EXTENSION);
-        }
-        try {
-            CsvExporter.export(file.toPath(), COLUMNS, shownSummaries);
-            UiHelper.showInfo(this, String.format(Constants.MSG_EXPORTED, file.getAbsolutePath()));
-        } catch (SdamsException e) {
-            UiHelper.showError(this, e.getMessage());
-        }
+        CsvSaveDialog.save(this, FILE_PREFIX + groupName, COLUMNS, shownSummaries);
     }
 
     @Override
