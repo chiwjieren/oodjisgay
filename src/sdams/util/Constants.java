@@ -52,6 +52,7 @@ public final class Constants { // OOP: final class, static final fields
     public static final int MAX_PHONE_DIGITS = 12;
     public static final int MIN_SCORE = 1;
     public static final int MAX_SCORE = 5;
+    public static final int MAX_LOGIN_ATTEMPTS = 3;
     public static final int MIN_YEAR = 2000;
     public static final int MAX_YEAR = 2100;
 
@@ -179,6 +180,8 @@ public final class Constants { // OOP: final class, static final fields
             + "the payment will be refunded.";
     public static final String MSG_LOGIN_FAILED = "Invalid username or password.";
     public static final String MSG_LOGIN_EMPTY = "Enter your username and password.";
+    public static final String MSG_ACCOUNT_LOCKED = "Account locked after 3 failed attempts. "
+            + "Restart the app or contact an administrator.";
     public static final String MSG_ACCOUNT_INACTIVE = "This account is inactive. Contact an administrator.";
     public static final String MSG_WRONG_PASSWORD = "Current password is incorrect.";
     public static final String MSG_PASSWORD_MISMATCH = "The new passwords do not match.";

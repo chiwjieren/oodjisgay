@@ -1,5 +1,7 @@
 package sdams.service;
 
+import java.util.HashMap;
+import java.util.Map;
 import sdams.exception.BusinessRuleException;
 import sdams.exception.SdamsException;
 import sdams.exception.ValidationException;
@@ -17,6 +19,8 @@ import sdams.util.Validator;
 public class AuthService {
 
     private final UserService userService; // OOP: association - uses UserService to find users
+    // EXTRA: login lockout - wrong tries per username, kept in memory only (a restart clears it)
+    private final Map<String, Integer> failedAttempts = new HashMap<>(); // OOP: collections
 
     /** Creates the service. */
     public AuthService(UserService userService) {
@@ -28,15 +32,38 @@ public class AuthService {
         if (username == null || username.isBlank() || password == null || password.isEmpty()) {
             throw new BusinessRuleException(Constants.MSG_LOGIN_EMPTY);
         }
+        String key = username.trim().toLowerCase(); // usernames are not case-sensitive
+        checkNotLocked(key);
         User user = userService.findByUsername(username.trim());
         if (user == null || !user.getPasswordHash().equals(PasswordHasher.hash(password))) {
-            throw new BusinessRuleException(Constants.MSG_LOGIN_FAILED);
+            throw recordFailure(key);
         }
         if (!user.isActive()) {
             throw new BusinessRuleException(Constants.MSG_ACCOUNT_INACTIVE);
         }
+        failedAttempts.remove(key); // a correct password resets the count
         Session.start(user);
         return user;
+    }
+
+    private void checkNotLocked(String key) throws BusinessRuleException {
+        Integer failures = failedAttempts.get(key);
+        if (failures != null && failures >= Constants.MAX_LOGIN_ATTEMPTS) {
+            throw new BusinessRuleException(Constants.MSG_ACCOUNT_LOCKED);
+        }
+    }
+
+    // Counts one more wrong try and returns the error to show; the third one locks the username
+    private BusinessRuleException recordFailure(String key) {
+        int failures = 1;
+        if (failedAttempts.containsKey(key)) {
+            failures = failedAttempts.get(key) + 1;
+        }
+        failedAttempts.put(key, failures);
+        if (failures >= Constants.MAX_LOGIN_ATTEMPTS) {
+            return new BusinessRuleException(Constants.MSG_ACCOUNT_LOCKED);
+        }
+        return new BusinessRuleException(Constants.MSG_LOGIN_FAILED);
     }
 
     /** Ends the session. */
