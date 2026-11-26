@@ -112,6 +112,7 @@ public class SampleDataBuilder {
         addClass("CL008", "U004", "Karate Sparring", Discipline.KARATE, -1, "19:00", "20:00", "Dojo 1", 10, 50, ClassStatus.COMPLETED);
         addClass("CL009", "U005", "Judo Basics", Discipline.JUDO, -40, "10:00", "11:30", "Dojo 2", 8, 60, ClassStatus.COMPLETED);
         addClass("CL010", "U005", "Judo Throws II", Discipline.JUDO, 12, "10:00", "11:30", "Dojo 2", 8, 60, ClassStatus.OPEN);
+        addClass("CL011", "U005", "Judo Randori", Discipline.JUDO, 3, "19:00", "20:00", "Dojo 2", 10, 40, ClassStatus.OPEN); // overlaps CL004, to demo the booking clash
     }
 
     private void addClass(String id, String instructorId, String title, Discipline discipline, int daysFromToday,

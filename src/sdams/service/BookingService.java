@@ -92,6 +92,7 @@ public class BookingService extends BaseService<Booking> { // OOP: inheritance
         ClassSession classSession = classService.findById(classId);
         checkCanBook(classSession);
         checkNotAlreadyBooked(studentId, classId);
+        checkNoClash(studentId, classSession, null);
         Booking booking = new Booking(nextId(), studentId, classId);
         add(booking);
         classService.updateSeatStatus(classId, countActiveBookings(classId));
@@ -112,6 +113,7 @@ public class BookingService extends BaseService<Booking> { // OOP: inheritance
         }
         checkCanBook(newClass);
         checkNotAlreadyBooked(studentId, newClassId);
+        checkNoClash(studentId, newClass, bookingId); // the booking being moved doesn't count
         booking.setClassId(newClassId);
         update(booking);
         // One seat frees up in the old class and one is taken in the new class
@@ -173,6 +175,20 @@ public class BookingService extends BaseService<Booking> { // OOP: inheritance
                 throw new BusinessRuleException(Constants.MSG_CLASS_CANCELLED);
             default:
                 break;
+        }
+    }
+
+    // EXTRA: overlapping booking check - a student can't be in two classes at once
+    private void checkNoClash(String studentId, ClassSession newClass, String ignoreBookingId)
+            throws SdamsException {
+        for (Booking booking : getByStudent(studentId)) {
+            if (!booking.isBooked() || booking.getId().equals(ignoreBookingId)) {
+                continue;
+            }
+            ClassSession bookedClass = classService.findOrNull(booking.getClassId());
+            if (bookedClass != null && bookedClass.overlaps(newClass)) {
+                throw new BusinessRuleException(Constants.MSG_BOOKING_CLASH);
+            }
         }
     }
 
