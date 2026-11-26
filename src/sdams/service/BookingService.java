@@ -187,7 +187,7 @@ public class BookingService extends BaseService<Booking> { // OOP: inheritance
             }
             ClassSession bookedClass = classService.findOrNull(booking.getClassId());
             if (bookedClass != null && bookedClass.overlaps(newClass)) {
-                throw new BusinessRuleException(Constants.MSG_BOOKING_CLASH);
+                throw new BusinessRuleException(Constants.MSG_TIME_CLASH);
             }
         }
     }

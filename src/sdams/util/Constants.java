@@ -149,7 +149,8 @@ public final class Constants { // OOP: final class, static final fields
     public static final String MSG_CLASS_CANCELLED = "This class has been cancelled.";
     public static final String MSG_CLASS_STARTED = "This class has already started.";
     public static final String MSG_ALREADY_BOOKED = "You have already booked this class.";
-    public static final String MSG_BOOKING_CLASH = "You already have a class at this time.";
+    public static final String MSG_TIME_CLASH = "You already have a class at this time.";
+    public static final String MSG_ROOM_CLASH = "This room is already booked at this time.";
     public static final String MSG_BOOKING_CANCELLED = "This booking is already cancelled.";
     public static final String MSG_SAME_DISCIPLINE = "You can only move to a class of the same discipline.";
     public static final String MSG_SAME_CLASS = "Choose a different class.";

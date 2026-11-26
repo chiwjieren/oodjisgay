@@ -60,6 +60,7 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
             String startTime, String endTime, String room, String capacity, String fee) throws SdamsException {
         ClassSession classSession = readForm(nextId(), instructorId, title, discipline, date, startTime,
                 endTime, room, capacity, fee);
+        checkNoClash(classSession);
         add(classSession);
         return classSession;
     }
@@ -79,6 +80,7 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
         if (bookedSeats > 0 && newClass.getDiscipline() != oldClass.getDiscipline()) {
             throw new ValidationException(Constants.FIELD_DISCIPLINE, Constants.MSG_DISCIPLINE_LOCKED);
         }
+        checkNoClash(newClass);
         newClass.setStatus(seatStatus(newClass.getCapacity(), bookedSeats));
         update(newClass);
     }
@@ -183,6 +185,22 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
             throw new ValidationException(Constants.FIELD_DATE, Constants.MSG_CLASS_IN_PAST);
         }
         return classSession;
+    }
+
+    // EXTRA: class and room clash check - no instructor or room is in two classes at once
+    private void checkNoClash(ClassSession newClass) throws SdamsException {
+        for (ClassSession other : getAll()) {
+            boolean sameClass = other.getId().equals(newClass.getId()); // an edited class can't clash with itself
+            if (sameClass || other.getStatus() == ClassStatus.CANCELLED || !other.overlaps(newClass)) {
+                continue;
+            }
+            if (other.getInstructorId().equals(newClass.getInstructorId())) {
+                throw new ValidationException(Constants.FIELD_START_TIME, Constants.MSG_TIME_CLASH);
+            }
+            if (other.getRoom().equalsIgnoreCase(newClass.getRoom())) {
+                throw new ValidationException(Constants.FIELD_ROOM, Constants.MSG_ROOM_CLASH);
+            }
+        }
     }
 
     // Cancelled and completed classes are history and can't change
