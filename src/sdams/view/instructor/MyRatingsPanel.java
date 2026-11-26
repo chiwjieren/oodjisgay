@@ -7,6 +7,7 @@ import sdams.model.Rating;
 import sdams.service.AppServices;
 import sdams.util.DateUtil;
 import sdams.view.common.BaseTablePanel;
+import sdams.view.common.StarRating;
 import sdams.view.common.SummaryCard;
 
 /**
@@ -17,7 +18,6 @@ import sdams.view.common.SummaryCard;
 public class MyRatingsPanel extends BaseTablePanel { // OOP: inheritance
 
     private static final String[] COLUMNS = {"Rating ID", "Class", "Student", "Score", "Comment", "Date"};
-    private static final String AVERAGE_FORMAT = "%.1f";
 
     private final AppServices services;
     private final String instructorId;
@@ -37,7 +37,8 @@ public class MyRatingsPanel extends BaseTablePanel { // OOP: inheritance
     protected List<String[]> loadRows(String keyword) throws SdamsException {
         List<Rating> ratings = services.getRatingService().getByInstructor(instructorId);
         // The cards always show every rating; the search only filters the table
-        averageCard.setValue(String.format(AVERAGE_FORMAT, services.getRatingService().getAverageScore(ratings)));
+        double average = services.getRatingService().getAverageScore(ratings);
+        averageCard.setValue(StarRating.format(average, averageCard.getValueFont())); // EXTRA: stars
         totalCard.setValue(String.valueOf(ratings.size()));
         List<String[]> rows = new ArrayList<>();
         for (Rating rating : ratings) {

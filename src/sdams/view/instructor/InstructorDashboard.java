@@ -10,6 +10,7 @@ import sdams.service.AppServices;
 import sdams.service.RatingService;
 import sdams.util.DateUtil;
 import sdams.view.common.DashboardPanel;
+import sdams.view.common.StarRating;
 import sdams.view.common.SummaryCard;
 
 /**
@@ -20,7 +21,6 @@ import sdams.view.common.SummaryCard;
 public class InstructorDashboard extends DashboardPanel { // OOP: inheritance
 
     private static final String[] COLUMNS = {"Class", "Date", "Time", "Booked", "Status"};
-    private static final String AVERAGE_FORMAT = "%.1f";
 
     private final AppServices services;
     private final String instructorId;
@@ -58,7 +58,7 @@ public class InstructorDashboard extends DashboardPanel { // OOP: inheritance
         double average = ratingService.getAverageScore(ratingService.getByInstructor(instructorId));
         upcomingCard.setValue(String.valueOf(rows.size()));
         problemsCard.setValue(String.valueOf(openProblems));
-        ratingCard.setValue(String.format(AVERAGE_FORMAT, average));
+        ratingCard.setValue(StarRating.format(average, ratingCard.getValueFont())); // EXTRA: stars
         return rows;
     }
 }

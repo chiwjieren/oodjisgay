@@ -1,5 +1,6 @@
 package sdams.view.common;
 
+import java.awt.Font;
 import java.awt.GridLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -21,6 +22,11 @@ public class SummaryCard extends JPanel { // OOP: inheritance - a card is a JPan
         add(UiHelper.subtitle(label));
         add(valueLabel);
         UiHelper.card(this);
+    }
+
+    /** Returns the font of the big value, e.g. to check it can draw a symbol. */
+    public Font getValueFont() {
+        return valueLabel.getFont();
     }
 
     /** Shows a new value. */
