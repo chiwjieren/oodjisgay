@@ -117,6 +117,8 @@ public final class Constants { // OOP: final class, static final fields
     public static final String BUTTON_CLEAR = "Clear";
     public static final String BUTTON_EDIT_SELECTED = "Edit selected";
     public static final String BUTTON_DELETE_SELECTED = "Delete selected";
+    public static final String BUTTON_EXPORT = "Export to Excel";
+    public static final String SHOWING_FORMAT = "Showing %d %s";
     public static final String FIELD_MONTH = "Month";
     public static final String FIELD_YEAR = "Year";
 
@@ -175,6 +177,7 @@ public final class Constants { // OOP: final class, static final fields
     public static final String MSG_CONFIRM_LOGOUT = "Log out of SDAMS?";
     public static final String TIP_PASSWORD_IN_PROFILE = "The user changes their own password in My Profile.";
     public static final String MSG_EXPORTED = "Saved to %s";
+    public static final String MSG_SAVE_FAILED = "Could not save %s.";
     public static final String MSG_NOTHING_TO_EXPORT = "There are no rows to export.";
     public static final String MSG_ATTENDANCE_SAVED = "Attendance saved.";
     public static final String MSG_NO_BOOKINGS = "This class has no booked students.";

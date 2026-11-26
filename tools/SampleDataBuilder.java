@@ -113,6 +113,7 @@ public class SampleDataBuilder {
         addClass("CL009", "U005", "Judo Basics", Discipline.JUDO, -40, "10:00", "11:30", "Dojo 2", 8, 60, ClassStatus.COMPLETED);
         addClass("CL010", "U005", "Judo Throws II", Discipline.JUDO, 12, "10:00", "11:30", "Dojo 2", 8, 60, ClassStatus.OPEN);
         addClass("CL011", "U005", "Judo Randori", Discipline.JUDO, 3, "19:00", "20:00", "Dojo 2", 10, 40, ClassStatus.OPEN); // overlaps CL004, to demo the booking clash
+        addClass("CL012", "U006", "Taekwondo Evening", Discipline.TAEKWONDO, 0, "21:00", "22:00", "Dojo 3", 8, 45, ClassStatus.OPEN); // today, for the attendance dashboard
     }
 
     private void addClass(String id, String instructorId, String title, Discipline discipline, int daysFromToday,

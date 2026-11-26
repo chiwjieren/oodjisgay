@@ -26,7 +26,7 @@ public class AdminDashboard extends DashboardPanel { // OOP: inheritance
     private final AppServices services;
     private final SummaryCard staffCard = addCard("Active staff");
     private final SummaryCard studentsCard = addCard("Active students");
-    private final SummaryCard paymentsCard = addCard("Payments this month");
+    private final SummaryCard paymentsCard = addCard("Payment records this month");
 
     /** Builds the dashboard. */
     public AdminDashboard(AppServices services) {

@@ -26,7 +26,9 @@ public final class CsvSaveDialog { // EXTRA: CSV export
             UiHelper.showError(parent, Constants.MSG_NOTHING_TO_EXPORT);
             return;
         }
-        JFileChooser chooser = new JFileChooser(new File(Constants.EXPORTS_FOLDER));
+        File folder = new File(Constants.EXPORTS_FOLDER);
+        folder.mkdirs(); // if this fails, the dialog simply opens in the user's home folder
+        JFileChooser chooser = new JFileChooser(folder);
         chooser.setSelectedFile(new File(Constants.EXPORTS_FOLDER, fileName + Constants.CSV_EXTENSION));
         if (chooser.showSaveDialog(parent) != JFileChooser.APPROVE_OPTION) {
             return; // the user pressed Cancel

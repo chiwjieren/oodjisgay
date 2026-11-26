@@ -35,6 +35,7 @@ public abstract class DashboardPanel extends JPanel implements Refreshable { // 
         tableModel = new ReadOnlyTableModel(columnNames);
         JTable table = new JTable(tableModel);
         table.setRowHeight(Theme.TABLE_ROW_HEIGHT);
+        table.setRowSorter(tableModel.createSorter()); // EXTRA: click-to-sort tables
 
         cardBar.setOpaque(false);
         actionBar.setOpaque(false);

@@ -97,7 +97,7 @@ public class PanelFactory {
         }
     }
 
-    // OOP: polymorphism via the role - each role gets its own dashboard subclass
+    // Picks the dashboard subclass for the role; each one fills in loadSummary() differently
     private JPanel createDashboard() {
         switch (user.getRole()) {
             case MANAGER:
@@ -110,8 +110,10 @@ public class PanelFactory {
                 return new StudentDashboard(services, user.getId());
             case FACILITIES:
                 return new FacilitiesDashboard(services);
-            default:
+            case ATTENDANCE:
                 return new AttendanceDashboard(services);
+            default:
+                throw new IllegalArgumentException("No dashboard for " + user.getRole());
         }
     }
 }

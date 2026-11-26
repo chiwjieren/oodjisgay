@@ -60,6 +60,7 @@ public class TakeAttendancePanel extends JPanel implements Refreshable { // OOP:
                 return column == STATUS_COLUMN;
             }
         };
+        // No click-to-sort here: row numbers must match the bookings list when saving
         table = new JTable(tableModel);
         table.setRowHeight(Theme.TABLE_ROW_HEIGHT);
         JComboBox<AttendanceStatus> statusEditor = new JComboBox<>(AttendanceStatus.values());

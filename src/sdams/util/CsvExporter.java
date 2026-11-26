@@ -18,6 +18,7 @@ public final class CsvExporter { // EXTRA: CSV export
 
     private static final String SEPARATOR = ",";
     private static final String QUOTE = "\"";
+    private static final String UTF8_BOM = "\uFEFF"; // tells Excel the file is UTF-8, so names like Zoë show right
 
     private CsvExporter() {
     }
@@ -27,7 +28,7 @@ public final class CsvExporter { // EXTRA: CSV export
     public static <T extends Reportable> void export(Path file, String[] headers, List<T> rows)
             throws FileFormatException {
         List<String> lines = new ArrayList<>();
-        lines.add(toCsvLine(headers));
+        lines.add(UTF8_BOM + toCsvLine(headers));
         for (T row : rows) {
             lines.add(toCsvLine(row.toReportRow()));
         }
@@ -37,7 +38,7 @@ public final class CsvExporter { // EXTRA: CSV export
             }
             Files.write(file, lines, StandardCharsets.UTF_8);
         } catch (IOException e) {
-            throw new FileFormatException("Could not save " + file + ".");
+            throw new FileFormatException(String.format(Constants.MSG_SAVE_FAILED, file));
         }
     }
 

@@ -48,7 +48,7 @@ public class AttendanceReportPanel extends BaseTablePanel { // OOP: inheritance
         addSummaryCard(lateCard);
         addSummaryCard(lowCard);
         setCellRenderer(new WarningRowRenderer(WARNING_COLUMN, LOW_ATTENDANCE)); // EXTRA: low attendance in red
-        addButton(Theme.primaryButton("Export to Excel")).addActionListener(e -> exportCsv());
+        addButton(Theme.plainButton(Constants.BUTTON_EXPORT)).addActionListener(e -> exportCsv());
     }
 
     @Override
@@ -106,7 +106,7 @@ public class AttendanceReportPanel extends BaseTablePanel { // OOP: inheritance
         return attendanceService.getTotalsByStudent();
     }
 
-    // EXTRA: attendance report CSV export - saves exactly the rows on screen
+    // EXTRA: attendance report CSV export - saves the same rows the table shows
     private void exportCsv() {
         String groupName = ((String) groupBox.getSelectedItem()).toLowerCase();
         CsvSaveDialog.save(this, FILE_PREFIX + groupName, CSV_HEADERS, shownSummaries);

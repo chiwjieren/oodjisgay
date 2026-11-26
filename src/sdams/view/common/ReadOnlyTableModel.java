@@ -1,6 +1,7 @@
 package sdams.view.common;
 
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
 
 /**
  * Table data that can't be typed into. Changes are made through forms and dialogs.
@@ -18,5 +19,15 @@ public class ReadOnlyTableModel extends DefaultTableModel { // OOP: inheritance
     @Override
     public boolean isCellEditable(int row, int column) {
         return false;
+    }
+
+    // EXTRA: click-to-sort tables - dates and numbers sort by value, not as text
+    /** Returns a sorter for this table that the user drives by clicking column headers. */
+    public TableRowSorter<ReadOnlyTableModel> createSorter() {
+        TableRowSorter<ReadOnlyTableModel> sorter = new TableRowSorter<>(this);
+        for (int column = 0; column < getColumnCount(); column++) {
+            sorter.setComparator(column, new CellComparator());
+        }
+        return sorter;
     }
 }

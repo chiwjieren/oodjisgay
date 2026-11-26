@@ -13,7 +13,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.TableCellRenderer;
-import javax.swing.table.TableRowSorter;
 import sdams.exception.SdamsException;
 import sdams.exception.ValidationException;
 import sdams.util.Constants;
@@ -45,7 +44,7 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         table = new JTable(tableModel);
         table.setRowHeight(Theme.TABLE_ROW_HEIGHT);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        table.setRowSorter(new TableRowSorter<>(tableModel)); // EXTRA: click-to-sort tables
+        table.setRowSorter(tableModel.createSorter()); // EXTRA: click-to-sort tables
 
         // Heading on top; filters, table and buttons below it; an optional side form on the left
         add(UiHelper.heading(title, subtitle), BorderLayout.NORTH);
@@ -88,7 +87,7 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
             for (String[] row : rows) {
                 tableModel.addRow(row);
             }
-            countLabel.setText("Showing " + rows.size() + " " + itemName);
+            countLabel.setText(String.format(Constants.SHOWING_FORMAT, rows.size(), itemName));
         } catch (SdamsException e) {
             UiHelper.showError(this, e.getMessage());
         }

@@ -41,7 +41,10 @@ public class RevenueReportPanel extends BaseTablePanel { // OOP: inheritance
     private final JTextField yearField = new JTextField(YEAR_COLUMNS);
     private final SummaryCard registrationsCard = new SummaryCard("Class registrations");
     private final SummaryCard revenueCard = new SummaryCard("Total revenue");
-    private int year; // the last valid year, read when Apply is pressed
+    // The filter last applied with Apply; the boxes above may hold changes not applied yet
+    private int year;
+    private boolean monthly;
+    private int month; // 1 to 12
     private final List<RevenueRow> shownRows = new ArrayList<>(); // what the table shows now
 
     /** Builds the report. It opens on the current month. */
@@ -57,7 +60,7 @@ public class RevenueReportPanel extends BaseTablePanel { // OOP: inheritance
         addFilter(Constants.FIELD_MONTH, monthBox);
         addFilter(Constants.FIELD_YEAR, yearField);
         addButton(Theme.primaryButton("Apply filter")).addActionListener(e -> applyFilter());
-        addButton(Theme.plainButton("Export to Excel")).addActionListener(e -> exportCsv());
+        addButton(Theme.plainButton(Constants.BUTTON_EXPORT)).addActionListener(e -> exportCsv());
         viewBox.addActionListener(e -> monthBox.setEnabled(MONTHLY.equals(viewBox.getSelectedItem())));
         addSummaryCard(registrationsCard);
         addSummaryCard(revenueCard);
@@ -69,6 +72,8 @@ public class RevenueReportPanel extends BaseTablePanel { // OOP: inheritance
         try {
             year = Validator.requireWholeNumber(Constants.FIELD_YEAR, yearField.getText(),
                     Constants.MIN_YEAR, Constants.MAX_YEAR);
+            monthly = MONTHLY.equals(viewBox.getSelectedItem());
+            month = monthBox.getSelectedIndex() + 1; // index 0 is January
             reloadTable();
         } catch (ValidationException e) {
             UiHelper.showError(this, e.getMessage());
@@ -78,8 +83,8 @@ public class RevenueReportPanel extends BaseTablePanel { // OOP: inheritance
     @Override
     protected List<String[]> loadRows(String keyword) throws SdamsException {
         List<RevenueRow> report;
-        if (MONTHLY.equals(viewBox.getSelectedItem())) {
-            report = reportService.getRevenue(year, monthBox.getSelectedIndex() + 1); // index 0 is January
+        if (monthly) {
+            report = reportService.getRevenue(year, month);
         } else {
             report = reportService.getRevenue(year);
         }
@@ -90,7 +95,7 @@ public class RevenueReportPanel extends BaseTablePanel { // OOP: inheritance
         for (RevenueRow row : report) {
             if (row.getClassTitle().toLowerCase().contains(keyword)) {
                 shownRows.add(row);
-                rows.add(row.toReportRow()); // the table and the CSV show the same values
+                rows.add(row.toReportRow()); // the table and the CSV hold the same rows
                 registrations += row.getRegistrations();
                 revenue += row.getRevenue();
             }
@@ -103,8 +108,8 @@ public class RevenueReportPanel extends BaseTablePanel { // OOP: inheritance
     // EXTRA: revenue report CSV export - reuses the attendance export, no new export code
     private void exportCsv() {
         String period = String.valueOf(year);
-        if (MONTHLY.equals(viewBox.getSelectedItem())) {
-            period = year + "-" + String.format(MONTH_FORMAT, monthBox.getSelectedIndex() + 1);
+        if (monthly) {
+            period = year + "-" + String.format(MONTH_FORMAT, month);
         }
         CsvSaveDialog.save(this, FILE_PREFIX + period, COLUMNS, shownRows);
     }
@@ -117,5 +122,7 @@ public class RevenueReportPanel extends BaseTablePanel { // OOP: inheritance
         monthBox.setSelectedIndex(today.getMonthValue() - 1);
         year = today.getYear();
         yearField.setText(String.valueOf(year));
+        monthly = true;
+        month = today.getMonthValue();
     }
 }

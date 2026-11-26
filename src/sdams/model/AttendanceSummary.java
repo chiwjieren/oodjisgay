@@ -12,6 +12,8 @@ import sdams.util.Constants;
  */
 public class AttendanceSummary implements Reportable { // OOP: interface - it can be exported to CSV
 
+    private static final String PERCENT_SIGN = "%";
+
     private final String name;
     private int present;
     private int absent;
@@ -43,7 +45,7 @@ public class AttendanceSummary implements Reportable { // OOP: interface - it ca
     @Override
     public String[] toReportRow() {
         return new String[] {name, String.valueOf(getAttended()), String.valueOf(absent), String.valueOf(late),
-            getAttendancePercent() + "%"};
+            getAttendancePercent() + PERCENT_SIGN};
     }
 
     /** Returns attended / all records as a whole percent, e.g. 67. */

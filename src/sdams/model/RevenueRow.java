@@ -15,7 +15,7 @@ public class RevenueRow implements Reportable { // OOP: interface - the same CSV
     private int registrations;
     private double revenue;
 
-    /** Starts with no registrations. period is e.g. 11/2026 or 2026. */
+    /** Starts with no registrations. period is e.g. 2026-11 or 2026. */
     public RevenueRow(String period, String classTitle) {
         this.period = period;
         this.classTitle = classTitle;
@@ -33,7 +33,7 @@ public class RevenueRow implements Reportable { // OOP: interface - the same CSV
         return new String[] {period, classTitle, String.valueOf(registrations), MoneyUtil.formatAmount(revenue)};
     }
 
-    /** Returns the period, e.g. 11/2026 or 2026. */
+    /** Returns the period, e.g. 2026-11 or 2026. */
     public String getPeriod() {
         return period;
     }

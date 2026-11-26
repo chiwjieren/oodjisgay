@@ -22,7 +22,7 @@ import sdams.model.enums.Role;
 public class ReportService {
 
     private static final int WHOLE_YEAR = 0; // month value meaning "every month"
-    private static final String MONTH_PERIOD_FORMAT = "%02d/%d";
+    private static final String MONTH_PERIOD_FORMAT = "%d-%02d"; // 2026-11: Excel won't turn it into a date
 
     // OOP: association - the reports read payments, bookings and classes
     private final PaymentService paymentService;
@@ -58,7 +58,7 @@ public class ReportService {
 
     /** Returns the revenue of each class for one month (1 to 12) of a year. */
     public List<RevenueRow> getRevenue(int year, int month) throws SdamsException {
-        return buildRevenue(year, month, String.format(MONTH_PERIOD_FORMAT, month, year));
+        return buildRevenue(year, month, String.format(MONTH_PERIOD_FORMAT, year, month));
     }
 
     // Groups the PAID payments of the period by class. Refunded payments are not revenue.

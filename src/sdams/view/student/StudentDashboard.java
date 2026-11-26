@@ -52,7 +52,9 @@ public class StudentDashboard extends DashboardPanel { // OOP: inheritance
                     DateUtil.formatDate(classSession.getDate()), classSession.getTimeText(),
                     booking.getStatus().name()});
             }
-            if (services.getAttendanceService().hasAttended(studentId, classSession.getId())) {
+            // Only active bookings, so a class that was cancelled and booked again counts once
+            boolean attendedClass = services.getAttendanceService().hasAttended(studentId, classSession.getId());
+            if (booking.isBooked() && attendedClass) {
                 attended++;
             }
         }
