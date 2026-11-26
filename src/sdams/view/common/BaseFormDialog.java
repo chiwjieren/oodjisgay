@@ -6,6 +6,7 @@ import java.awt.Dialog;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
@@ -24,7 +25,10 @@ public abstract class BaseFormDialog { // OOP: abstract class
 
     private final Component parent;
     private final String title;
-    private final JPanel formPanel = new JPanel(new GridLayout(0, 2, Theme.PADDING, Theme.SMALL_GAP));
+    private static final int FIELDS_PER_ROW = 2;
+
+    private final JPanel formPanel = new JPanel();
+    private JPanel currentRow; // the row the next field goes into
     private final ErrorLabels errorLabels = new ErrorLabels();
     private JDialog dialog; // OOP: composition - this form has a JDialog window
     private boolean saved = false;
@@ -34,6 +38,8 @@ public abstract class BaseFormDialog { // OOP: abstract class
         this.parent = parent;
         this.title = title;
         formPanel.setOpaque(false);
+        // Rows stack top to bottom; each row is only as tall as its own fields
+        formPanel.setLayout(new BoxLayout(formPanel, BoxLayout.Y_AXIS));
     }
 
     /** Adds the form's fields with addField(). Called once, when the dialog opens. */
@@ -44,7 +50,12 @@ public abstract class BaseFormDialog { // OOP: abstract class
 
     /** Adds a labelled field with its own error label. */
     protected void addField(String label, JComponent field) {
-        formPanel.add(errorLabels.fieldBlock(label, field));
+        if (currentRow == null || currentRow.getComponentCount() == FIELDS_PER_ROW) {
+            currentRow = new JPanel(new GridLayout(1, FIELDS_PER_ROW, Theme.PADDING, 0));
+            currentRow.setOpaque(false);
+            formPanel.add(currentRow);
+        }
+        currentRow.add(errorLabels.fieldBlock(label, field));
     }
 
     /** Shows the dialog and waits until it closes. Returns true if the user saved. */
