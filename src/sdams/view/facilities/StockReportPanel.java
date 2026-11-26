@@ -7,6 +7,7 @@ import sdams.model.Equipment;
 import sdams.service.EquipmentService;
 import sdams.view.common.BaseTablePanel;
 import sdams.view.common.SummaryCard;
+import sdams.view.common.WarningRowRenderer;
 
 /**
  * Facilities Officer: stock levels by equipment, searched by ID or name.
@@ -31,7 +32,7 @@ public class StockReportPanel extends BaseTablePanel { // OOP: inheritance
         this.equipmentService = equipmentService;
         addSummaryCard(itemsCard);
         addSummaryCard(lowStockCard);
-        setCellRenderer(new LowStockRenderer(LEVEL_COLUMN, LOW_STOCK)); // EXTRA: low-stock rows in red
+        setCellRenderer(new WarningRowRenderer(LEVEL_COLUMN, LOW_STOCK)); // EXTRA: low-stock rows in red
     }
 
     // The cards count the rows that are shown, so they follow the search

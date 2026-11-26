@@ -2,6 +2,7 @@ package sdams.model;
 
 import sdams.model.enums.AttendanceStatus;
 import sdams.model.interfaces.Reportable;
+import sdams.util.Constants;
 
 /**
  * Attendance totals for one student or one class, used by the attendance report.
@@ -41,7 +42,23 @@ public class AttendanceSummary implements Reportable { // OOP: interface - it ca
     // OOP: overriding - the CSV line for this summary
     @Override
     public String[] toReportRow() {
-        return new String[] {name, String.valueOf(getAttended()), String.valueOf(absent), String.valueOf(late)};
+        return new String[] {name, String.valueOf(getAttended()), String.valueOf(absent), String.valueOf(late),
+            getAttendancePercent() + "%"};
+    }
+
+    /** Returns attended / all records as a whole percent, e.g. 67. */
+    public int getAttendancePercent() {
+        int total = present + absent + late;
+        if (total == 0) {
+            return 0;
+        }
+        return getAttended() * Constants.PERCENT / total;
+    }
+
+    // EXTRA: low-attendance warning - (PRESENT + LATE) / total under 75%
+    /** Returns true if the attendance rate is under Constants.LOW_ATTENDANCE_PERCENT. */
+    public boolean isLowAttendance() {
+        return getAttendancePercent() < Constants.LOW_ATTENDANCE_PERCENT;
     }
 
     /** Returns the student's name or the class title. */

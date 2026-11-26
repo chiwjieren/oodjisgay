@@ -53,6 +53,8 @@ public final class Constants { // OOP: final class, static final fields
     public static final int MIN_SCORE = 1;
     public static final int MAX_SCORE = 5;
     public static final int MAX_LOGIN_ATTEMPTS = 3;
+    public static final int PERCENT = 100;
+    public static final int LOW_ATTENDANCE_PERCENT = 75;
     public static final int MIN_YEAR = 2000;
     public static final int MAX_YEAR = 2100;
 
