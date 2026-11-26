@@ -6,7 +6,6 @@ import java.util.List;
 import javax.swing.JComboBox;
 import sdams.exception.SdamsException;
 import sdams.exception.ValidationException;
-import sdams.model.Booking;
 import sdams.model.Payment;
 import sdams.model.enums.PaymentStatus;
 import sdams.service.AppServices;
@@ -65,11 +64,7 @@ public class PaymentRecordsPanel extends BaseTablePanel { // OOP: inheritance
 
     // Looks up the student's name and the class title for one payment
     private String[] toRow(Payment payment) throws SdamsException {
-        String classTitle = "";
-        Booking booking = services.getBookingService().findOrNull(payment.getBookingId());
-        if (booking != null) {
-            classTitle = services.getClassService().getTitle(booking.getClassId());
-        }
+        String classTitle = services.getBookingService().getClassTitle(payment.getBookingId());
         return new String[] {payment.getId(), services.getUserService().getName(payment.getStudentId()),
             classTitle, MoneyUtil.formatMoney(payment.getAmount()), payment.getMethod().getDisplayName(),
             DateUtil.formatDate(payment.getPaymentDate()), payment.getStatus().name()};

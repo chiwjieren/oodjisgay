@@ -47,6 +47,11 @@ public class FacilityProblem extends BaseEntity { // OOP: inheritance
         this.lastUpdated = lastUpdated;
     }
 
+    /** Returns true until the problem is RESOLVED. */
+    public boolean isOpen() {
+        return status != ProblemStatus.RESOLVED;
+    }
+
     /** The instructor may change or delete it only before work starts. */
     public boolean isEditableByInstructor() {
         return status == ProblemStatus.REPORTED;

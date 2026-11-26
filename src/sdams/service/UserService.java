@@ -132,6 +132,17 @@ public class UserService extends BaseService<User> { // OOP: inheritance
         return results;
     }
 
+    /** Returns how many users in the list are ACTIVE. */
+    public int countActive(List<User> users) {
+        int count = 0;
+        for (User user : users) {
+            if (user.isActive()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     /** Returns the user's full name, or the ID if the user no longer exists. */
     public String getName(String userId) throws SdamsException {
         User user = findOrNull(userId);

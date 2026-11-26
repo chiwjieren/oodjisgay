@@ -64,6 +64,11 @@ public class ClassSession extends BaseEntity { // OOP: inheritance
         return LocalDateTime.of(date, startTime).isBefore(LocalDateTime.now());
     }
 
+    /** Returns true while the class can still be booked or changed (OPEN or FULL). */
+    public boolean isOpenOrFull() {
+        return status == ClassStatus.OPEN || status == ClassStatus.FULL;
+    }
+
     /** Returns true if both classes are on the same day and their times cross. */
     public boolean overlaps(ClassSession other) {
         return date.equals(other.date)

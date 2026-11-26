@@ -56,6 +56,15 @@ public class BookingService extends BaseService<Booking> { // OOP: inheritance
         return results;
     }
 
+    /** Returns the title of the booking's class, or the booking ID if the booking is missing. */
+    public String getClassTitle(String bookingId) throws SdamsException {
+        Booking booking = findOrNull(bookingId);
+        if (booking == null) {
+            return bookingId;
+        }
+        return classService.getTitle(booking.getClassId());
+    }
+
     /** Returns the active (BOOKED) bookings of one class. */
     public List<Booking> getActiveByClass(String classId) throws SdamsException {
         List<Booking> results = new ArrayList<>();

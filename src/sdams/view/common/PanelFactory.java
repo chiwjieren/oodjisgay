@@ -4,23 +4,29 @@ import javax.swing.JPanel;
 import sdams.model.User;
 import sdams.model.enums.MenuItem;
 import sdams.service.AppServices;
+import sdams.view.admin.AdminDashboard;
 import sdams.view.admin.PaymentRecordsPanel;
+import sdams.view.attendance.AttendanceDashboard;
 import sdams.view.attendance.AttendanceRecordsPanel;
 import sdams.view.attendance.AttendanceReportPanel;
 import sdams.view.attendance.TakeAttendancePanel;
 import sdams.view.admin.StaffPanel;
 import sdams.view.admin.StudentsPanel;
 import sdams.view.facilities.EquipmentPanel;
+import sdams.view.facilities.FacilitiesDashboard;
 import sdams.view.facilities.ManageProblemsPanel;
 import sdams.view.facilities.StockReportPanel;
+import sdams.view.instructor.InstructorDashboard;
 import sdams.view.instructor.InstructorProblemsPanel;
 import sdams.view.instructor.MyClassesPanel;
 import sdams.view.instructor.MyRatingsPanel;
 import sdams.view.manager.AdministratorsPanel;
+import sdams.view.manager.ManagerDashboard;
 import sdams.view.manager.RevenueReportPanel;
 import sdams.view.manager.StaffReportPanel;
 import sdams.view.student.BookClassesPanel;
 import sdams.view.student.MyBookingsPanel;
+import sdams.view.student.StudentDashboard;
 import sdams.view.student.PaymentsPanel;
 import sdams.view.student.RateInstructorPanel;
 
@@ -43,6 +49,8 @@ public class PanelFactory {
     /** Returns the screen for a menu item. */
     public JPanel createPanel(MenuItem item) {
         switch (item) {
+            case DASHBOARD:
+                return createDashboard();
             case MY_PROFILE:
                 return new ProfilePanel(services, user);
             case STAFF:
@@ -84,8 +92,26 @@ public class PanelFactory {
             case REVENUE_REPORT:
                 return new RevenueReportPanel(services.getReportService());
             default:
-                // Dashboards come in Phase 4
-                return new PlaceholderPanel(item.getDisplayName());
+                // Every menu item has a case above, so this only happens if a new item is added
+                throw new IllegalArgumentException("No screen for " + item);
+        }
+    }
+
+    // OOP: polymorphism via the role - each role gets its own dashboard subclass
+    private JPanel createDashboard() {
+        switch (user.getRole()) {
+            case MANAGER:
+                return new ManagerDashboard(services);
+            case ADMIN:
+                return new AdminDashboard(services);
+            case INSTRUCTOR:
+                return new InstructorDashboard(services, user.getId());
+            case STUDENT:
+                return new StudentDashboard(services, user.getId());
+            case FACILITIES:
+                return new FacilitiesDashboard(services);
+            default:
+                return new AttendanceDashboard(services);
         }
     }
 }

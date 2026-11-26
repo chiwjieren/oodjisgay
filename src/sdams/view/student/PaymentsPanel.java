@@ -123,7 +123,7 @@ public class PaymentsPanel extends BaseTablePanel { // OOP: inheritance
             if (!afterFrom || !comboMatches(statusFilter, payment.getStatus())) {
                 continue;
             }
-            String[] row = {payment.getId(), getClassTitle(payment),
+            String[] row = {payment.getId(), services.getBookingService().getClassTitle(payment.getBookingId()),
                 MoneyUtil.formatMoney(payment.getAmount()), payment.getMethod().getDisplayName(),
                 DateUtil.formatDate(payment.getPaymentDate()), payment.getStatus().name()};
             if (rowContains(row, keyword)) {
@@ -131,14 +131,5 @@ public class PaymentsPanel extends BaseTablePanel { // OOP: inheritance
             }
         }
         return rows;
-    }
-
-    // Shows the booking ID if the booking line is missing or unreadable
-    private String getClassTitle(Payment payment) throws SdamsException {
-        Booking booking = services.getBookingService().findOrNull(payment.getBookingId());
-        if (booking == null) {
-            return payment.getBookingId();
-        }
-        return services.getClassService().getTitle(booking.getClassId());
     }
 }

@@ -12,7 +12,6 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
-import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 import sdams.exception.SdamsException;
 import sdams.exception.ValidationException;
@@ -26,7 +25,7 @@ import sdams.util.Constants;
  */
 public abstract class BaseTablePanel extends JPanel implements Refreshable { // OOP: abstract class
 
-    private final DefaultTableModel tableModel;
+    private final ReadOnlyTableModel tableModel;
     private final JTable table;
     // OOP: composition - the screen is built from a filter bar, a table and a button bar
     private final FilterBar filterBar = new FilterBar(this);
@@ -41,13 +40,7 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         this.itemName = itemName;
         UiHelper.pagePadding(this);
 
-        // Cells can't be typed in; editing is done in dialogs
-        tableModel = new DefaultTableModel(columnNames, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+        tableModel = new ReadOnlyTableModel(columnNames); // editing is done in dialogs
         table = new JTable(tableModel);
         table.setRowHeight(Theme.TABLE_ROW_HEIGHT);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);

@@ -45,7 +45,7 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
     protected void afterLoad(List<ClassSession> classes) throws SdamsException {
         boolean changed = false;
         for (ClassSession classSession : classes) {
-            if (isOpenOrFull(classSession) && classSession.isPast()) {
+            if (classSession.isOpenOrFull() && classSession.isPast()) {
                 classSession.setStatus(ClassStatus.COMPLETED);
                 changed = true;
             }
@@ -104,7 +104,7 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
     /** Sets FULL or OPEN after a booking changes. Cancelled and completed classes stay as they are. */
     public void updateSeatStatus(String classId, int bookedSeats) throws SdamsException {
         ClassSession classSession = findById(classId);
-        if (isOpenOrFull(classSession)) {
+        if (classSession.isOpenOrFull()) {
             classSession.setStatus(seatStatus(classSession.getCapacity(), bookedSeats));
             update(classSession);
         }
@@ -125,7 +125,7 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
     public List<ClassSession> getUpcomingClasses() throws SdamsException {
         List<ClassSession> results = new ArrayList<>();
         for (ClassSession classSession : getAll()) {
-            if (isOpenOrFull(classSession)) {
+            if (classSession.isOpenOrFull()) {
                 results.add(classSession);
             }
         }
@@ -187,13 +187,9 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
 
     // Cancelled and completed classes are history and can't change
     private void checkCanChange(ClassSession classSession) throws BusinessRuleException {
-        if (!isOpenOrFull(classSession)) {
+        if (!classSession.isOpenOrFull()) {
             throw new BusinessRuleException(Constants.MSG_CLASS_LOCKED);
         }
-    }
-
-    private boolean isOpenOrFull(ClassSession classSession) {
-        return classSession.getStatus() == ClassStatus.OPEN || classSession.getStatus() == ClassStatus.FULL;
     }
 
     private ClassStatus seatStatus(int capacity, int bookedSeats) {
