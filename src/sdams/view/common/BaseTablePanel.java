@@ -12,6 +12,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
+import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableRowSorter;
 import sdams.exception.SdamsException;
 import sdams.exception.ValidationException;
@@ -125,6 +126,11 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         holder.setOpaque(false);
         holder.add(sidePanel, BorderLayout.NORTH); // keeps the card at its natural height
         add(holder, BorderLayout.WEST);
+    }
+
+    /** Draws every cell with this renderer, e.g. to colour some rows. */
+    protected void setCellRenderer(TableCellRenderer renderer) {
+        table.setDefaultRenderer(Object.class, renderer);
     }
 
     /** Adds a button to the bar under the table. */

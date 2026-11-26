@@ -18,6 +18,7 @@ public class StockReportPanel extends BaseTablePanel { // OOP: inheritance
     private static final String[] COLUMNS = {"Equipment ID", "Name", "Quantity", "Min stock", "Stock level"};
     private static final String IN_STOCK = "In stock";
     private static final String LOW_STOCK = "Low stock";
+    private static final int LEVEL_COLUMN = 4; // index of "Stock level" in COLUMNS
 
     private final EquipmentService equipmentService;
     private final SummaryCard itemsCard = new SummaryCard("Equipment items");
@@ -30,6 +31,7 @@ public class StockReportPanel extends BaseTablePanel { // OOP: inheritance
         this.equipmentService = equipmentService;
         addSummaryCard(itemsCard);
         addSummaryCard(lowStockCard);
+        setCellRenderer(new LowStockRenderer(LEVEL_COLUMN, LOW_STOCK)); // EXTRA: low-stock rows in red
     }
 
     // The cards count the rows that are shown, so they follow the search
