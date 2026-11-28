@@ -30,7 +30,7 @@ public class MyClassesPanel extends BaseTablePanel { // OOP: inheritance
 
     /** Builds the screen for one instructor. */
     public MyClassesPanel(AppServices services, String instructorId) {
-        super("My Classes", "Add, update and cancel your class schedule.", COLUMNS, "classes");
+        super("My Classes", COLUMNS, "classes");
         this.services = services;
         this.instructorId = instructorId;
         addButton(Theme.primaryButton("Add class")).addActionListener(e -> addClass());
@@ -44,9 +44,9 @@ public class MyClassesPanel extends BaseTablePanel { // OOP: inheritance
         for (ClassSession classSession : services.getClassService().getByInstructor(instructorId)) {
             if (classSession.matches(keyword) && comboMatches(statusFilter, classSession.getStatus())) {
                 int booked = services.getBookingService().countActiveBookings(classSession.getId());
-                rows.add(new String[] {classSession.getId(), classSession.getTitle(),
+                rows.add(new String[] {classSession.getId(), classSession.getTitle().getDisplayName(),
                     classSession.getDiscipline().getDisplayName(), DateUtil.formatDate(classSession.getDate()),
-                    classSession.getTimeText(), classSession.getRoom(),
+                    classSession.getTimeText(), classSession.getRoom().getDisplayName(),
                     classSession.getSeatsText(booked), classSession.getStatus().name()});
             }
         }
@@ -65,7 +65,8 @@ public class MyClassesPanel extends BaseTablePanel { // OOP: inheritance
             return;
         }
         try {
-            ClassSession classSession = services.getClassService().findById(id);
+            // Refuses straight away if the class is cancelled or completed
+            ClassSession classSession = services.getClassService().findChangeableClass(id, instructorId);
             if (new ClassFormDialog(this, services, instructorId, classSession).open()) {
                 refresh();
             }
@@ -77,10 +78,15 @@ public class MyClassesPanel extends BaseTablePanel { // OOP: inheritance
     // Cancelling also cancels the bookings and refunds paid ones (see BookingService)
     private void cancelClass() {
         String id = getSelectedId();
-        if (id == null || !UiHelper.confirm(this, Constants.MSG_CONFIRM_CANCEL_CLASS)) {
+        if (id == null) {
             return;
         }
         try {
+            // Say why first, instead of asking to cancel a class that can't be cancelled
+            services.getClassService().findChangeableClass(id, instructorId);
+            if (!UiHelper.confirm(this, Constants.MSG_CONFIRM_CANCEL_CLASS)) {
+                return;
+            }
             services.getBookingService().cancelClass(id, instructorId);
             refresh();
         } catch (SdamsException e) {

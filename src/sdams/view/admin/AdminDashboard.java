@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import sdams.exception.SdamsException;
 import sdams.model.Payment;
-import sdams.model.enums.MenuItem;
 import sdams.model.enums.Role;
 import sdams.service.AppServices;
 import sdams.service.UserService;
@@ -32,9 +31,6 @@ public class AdminDashboard extends DashboardPanel { // OOP: inheritance
     public AdminDashboard(AppServices services) {
         super("Recent payments", COLUMNS);
         this.services = services;
-        addQuickAction(MenuItem.STAFF);
-        addQuickAction(MenuItem.STUDENTS);
-        addQuickAction(MenuItem.PAYMENT_RECORDS);
     }
 
     @Override

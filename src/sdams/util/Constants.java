@@ -54,7 +54,7 @@ public final class Constants { // OOP: final class, static final fields
     public static final int MAX_SCORE = 5;
     public static final int MAX_LOGIN_ATTEMPTS = 3;
     public static final int PERCENT = 100;
-    public static final int LOW_ATTENDANCE_PERCENT = 75;
+    public static final int LOW_ATTENDANCE_PERCENT = 80;
     public static final int MIN_YEAR = 2000;
     public static final int MAX_YEAR = 2100;
 
@@ -145,7 +145,10 @@ public final class Constants { // OOP: final class, static final fields
     public static final String MSG_CONFIRM_DEACTIVATE = "Delete this record?\nThe account will be set to Inactive "
             + "so its history is kept, and it can no longer log in.";
     public static final String MSG_CLASS_IN_PAST = "A class can't be scheduled in the past.";
-    public static final String MSG_CLASS_LOCKED = "Only open or full classes can be changed.";
+    public static final String MSG_CLASS_ALREADY_CANCELLED = "This class is already cancelled and can't be changed.";
+    public static final String MSG_CLASS_COMPLETED = "This class is completed. It has already taken place, "
+            + "so it can't be changed.";
+    public static final String MSG_TITLE_DISCIPLINE = "Choose a class title that matches the discipline.";
     public static final String MSG_CAPACITY_BELOW_BOOKED = "Capacity can't be less than the %d students already booked.";
     public static final String MSG_CONFIRM_CANCEL_CLASS = "Cancel this class?\nIts bookings will be cancelled "
             + "and paid bookings refunded.";
@@ -166,6 +169,7 @@ public final class Constants { // OOP: final class, static final fields
     public static final String MSG_ALREADY_RATED = "You have already rated this class.";
     public static final String MSG_BOOKED = "Class booked. You can pay for it on the Payments screen.";
     public static final String MSG_PAID = "Payment saved.";
+    public static final String MSG_CONFIRM_PAY = "Pay %s for %s\nby %s?";
     public static final String MSG_RATED = "Thank you. Your rating was saved.";
     public static final String MSG_ATTENDANCE_TOO_EARLY = "Attendance can only be taken once the class has started.";
     public static final String MSG_PROBLEM_STATUS_BACK = "The status can't go back to an earlier step.";

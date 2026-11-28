@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import sdams.exception.SdamsException;
 import sdams.model.RevenueRow;
-import sdams.model.enums.MenuItem;
 import sdams.model.enums.Role;
 import sdams.service.AppServices;
 import sdams.service.UserService;
@@ -32,8 +31,6 @@ public class ManagerDashboard extends DashboardPanel { // OOP: inheritance
     public ManagerDashboard(AppServices services) {
         super("Revenue this month", COLUMNS);
         this.services = services;
-        addQuickAction(MenuItem.ADMINISTRATORS);
-        addQuickAction(MenuItem.REVENUE_REPORT);
     }
 
     @Override

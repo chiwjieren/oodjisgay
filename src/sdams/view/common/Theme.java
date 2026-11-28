@@ -42,6 +42,8 @@ public final class Theme {
     public static final int BUTTON_PAD_Y = 8;
     public static final int BUTTON_PAD_X = 16;
     public static final int DIALOG_MIN_WIDTH = 520;
+    public static final int MIN_ERROR_WIDTH = 160; // error text wraps at least this wide
+    public static final int CHOOSER_WIDTH = 300; // drop-downs whose list can be empty
 
     private Theme() {
     }

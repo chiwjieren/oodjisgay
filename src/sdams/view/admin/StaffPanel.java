@@ -24,8 +24,7 @@ public class StaffPanel extends UserTablePanel { // OOP: inheritance
 
     /** Builds the screen. */
     public StaffPanel(UserService userService) {
-        super("Staff", "Manage instructors, facilities officers and attendance officers.",
-                COLUMNS, "staff", "Add staff", userService);
+        super("Staff", COLUMNS, "staff", "Add staff", userService);
     }
 
     @Override

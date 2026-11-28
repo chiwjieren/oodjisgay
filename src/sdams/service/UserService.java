@@ -110,7 +110,18 @@ public class UserService extends BaseService<User> { // OOP: inheritance
         return null;
     }
 
-    /** Returns every user with this role. */
+    /** Returns the active users with this role, e.g. for an "assign to" drop-down. */
+    public List<User> getActiveByRole(Role role) throws SdamsException {
+        List<User> results = new ArrayList<>();
+        for (User user : getByRole(role)) {
+            if (user.isActive()) {
+                results.add(user);
+            }
+        }
+        return results;
+    }
+
+    /** Returns every user with the given role. */
     public List<User> getByRole(Role role) throws SdamsException {
         List<User> results = new ArrayList<>();
         for (User user : getAll()) {

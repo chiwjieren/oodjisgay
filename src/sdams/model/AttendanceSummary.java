@@ -57,7 +57,7 @@ public class AttendanceSummary implements Reportable { // OOP: interface - it ca
         return getAttended() * Constants.PERCENT / total;
     }
 
-    // EXTRA: low-attendance warning - (PRESENT + LATE) / total under 75%
+    // EXTRA: low-attendance warning - (PRESENT + LATE) / total under Constants.LOW_ATTENDANCE_PERCENT (80%)
     /** Returns true if the attendance rate is under Constants.LOW_ATTENDANCE_PERCENT. */
     public boolean isLowAttendance() {
         return getAttendancePercent() < Constants.LOW_ATTENDANCE_PERCENT;

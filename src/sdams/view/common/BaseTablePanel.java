@@ -35,7 +35,7 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
     private final String itemName;
 
     /** Builds the layout. itemName is used in "Showing 5 students". */
-    protected BaseTablePanel(String title, String subtitle, String[] columnNames, String itemName) {
+    protected BaseTablePanel(String title, String[] columnNames, String itemName) {
         super(new BorderLayout(Theme.GAP, Theme.GAP));
         this.itemName = itemName;
         UiHelper.pagePadding(this);
@@ -47,7 +47,7 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         table.setRowSorter(tableModel.createSorter()); // EXTRA: click-to-sort tables
 
         // Heading on top; filters, table and buttons below it; an optional side form on the left
-        add(UiHelper.heading(title, subtitle), BorderLayout.NORTH);
+        add(UiHelper.title(title), BorderLayout.NORTH);
         JPanel top = new JPanel(new BorderLayout(0, Theme.GAP));
         top.setOpaque(false);
         top.add(filterBar, BorderLayout.CENTER);

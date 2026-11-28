@@ -9,12 +9,15 @@ import sdams.model.RevenueRow;
 import sdams.model.User;
 import sdams.model.enums.AttendanceStatus;
 import sdams.model.enums.BookingStatus;
+import sdams.model.enums.ClassTitle;
 import sdams.model.enums.Discipline;
+import sdams.model.enums.Location;
 import sdams.model.enums.PaymentMethod;
 import sdams.model.enums.PaymentStatus;
 import sdams.model.enums.ProblemCategory;
 import sdams.model.enums.ProblemStatus;
 import sdams.model.enums.Role;
+import sdams.model.enums.Room;
 import sdams.model.enums.UserStatus;
 import sdams.service.AppServices;
 import sdams.util.Constants;
@@ -33,6 +36,7 @@ public class WorkflowChecks {
         {"alif", "student123"}, {"facilities", "facilities123"}, {"attendance", "attendance123"}
     };
     private static final String INSTRUCTOR = "U004";
+    private static final String OFFICER_FACILITIES = "U013";
     private static final String STUDENT = "U011";
     private static final String OFFICER = "U014";
 
@@ -79,8 +83,8 @@ public class WorkflowChecks {
     private void checkClassWorkflow() throws SdamsException {
         System.out.println("-- Class workflow --");
         String date = DateUtil.formatDate(LocalDate.now().plusDays(2));
-        ClassSession added = services.getClassService().addClass(INSTRUCTOR, "Workflow Test Class",
-                Discipline.KARATE, date, "06:00", "07:00", "Hall A", "5", "35.50");
+        ClassSession added = services.getClassService().addClass(INSTRUCTOR, ClassTitle.WEAPONS_DEFENCE,
+                Discipline.OTHER, date, "06:00", "07:00", Room.MAIN_HALL, "5", "35.50");
         newClassId = added.getId();
         log.check("Instructor adds " + newClassId, services.getClassService().findOrNull(newClassId) != null);
         Booking booking = services.getBookingService().bookClass(STUDENT, newClassId);
@@ -103,7 +107,7 @@ public class WorkflowChecks {
         LocalDate today = LocalDate.now();
         boolean inRevenue = false;
         for (RevenueRow row : services.getReportService().getRevenue(today.getYear(), today.getMonthValue())) {
-            if (row.getClassTitle().equals("Workflow Test Class") && row.getRegistrations() == 1
+            if (row.getClassTitle().equals(ClassTitle.WEAPONS_DEFENCE.getDisplayName()) && row.getRegistrations() == 1
                     && row.getRevenue() == 35.5) {
                 inRevenue = true;
             }
@@ -130,10 +134,10 @@ public class WorkflowChecks {
     private void checkFacilityWorkflow() throws SdamsException {
         System.out.println("-- Facility workflow --");
         FacilityProblem problem = services.getFacilityProblemService().reportProblem(INSTRUCTOR,
-                ProblemCategory.LIGHTING, "Light flickers", "Hall A");
-        services.getFacilityProblemService().updateByOfficer(problem.getId(), ProblemStatus.IN_PROGRESS, "Farid", "");
+                ProblemCategory.LIGHTING, "Light flickers", Location.MAIN_HALL);
+        services.getFacilityProblemService().updateByOfficer(problem.getId(), ProblemStatus.IN_PROGRESS, OFFICER_FACILITIES, "");
         log.check("Instructor sees IN_PROGRESS", reporterSees(problem.getId(), ProblemStatus.IN_PROGRESS));
-        services.getFacilityProblemService().updateByOfficer(problem.getId(), ProblemStatus.RESOLVED, "Farid", "Fixed");
+        services.getFacilityProblemService().updateByOfficer(problem.getId(), ProblemStatus.RESOLVED, OFFICER_FACILITIES, "Fixed");
         log.check("Instructor sees RESOLVED", reporterSees(problem.getId(), ProblemStatus.RESOLVED));
     }
 

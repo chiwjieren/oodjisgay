@@ -29,7 +29,7 @@ public class MyBookingsPanel extends BaseTablePanel { // OOP: inheritance
 
     /** Builds the screen for one student. */
     public MyBookingsPanel(AppServices services, String studentId) {
-        super("My Bookings", "View, reschedule and cancel your booked classes.", COLUMNS, "bookings");
+        super("My Bookings", COLUMNS, "bookings");
         this.services = services;
         this.studentId = studentId;
         addButton(Theme.primaryButton("Reschedule selected")).addActionListener(e -> reschedule());
@@ -57,7 +57,7 @@ public class MyBookingsPanel extends BaseTablePanel { // OOP: inheritance
             // The class line is missing or unreadable; still show the booking with its class ID
             return new String[] {booking.getId(), booking.getClassId(), "", "", "", booking.getStatus().name()};
         }
-        return new String[] {booking.getId(), classSession.getTitle(),
+        return new String[] {booking.getId(), classSession.getTitle().getDisplayName(),
             services.getUserService().getName(classSession.getInstructorId()),
             DateUtil.formatDate(classSession.getDate()), classSession.getTimeText(), booking.getStatus().name()};
     }

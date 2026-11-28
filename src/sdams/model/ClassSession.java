@@ -5,7 +5,9 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import sdams.exception.ValidationException;
 import sdams.model.enums.ClassStatus;
+import sdams.model.enums.ClassTitle;
 import sdams.model.enums.Discipline;
+import sdams.model.enums.Room;
 import sdams.util.Constants;
 import sdams.util.DateUtil;
 import sdams.util.MoneyUtil;
@@ -19,20 +21,20 @@ public class ClassSession extends BaseEntity { // OOP: inheritance
 
     // OOP: encapsulation - fields in the same order as classes.txt
     private String instructorId; // OOP: association by ID - links to an Instructor
-    private String title;
+    private ClassTitle title;
     private Discipline discipline;
     private LocalDate date;
     private LocalTime startTime;
     private LocalTime endTime;
-    private String room;
+    private Room room;
     private int capacity;
     private double fee;
     private ClassStatus status;
 
     // OOP: constructor overloading + this(...) - a new class always starts OPEN
     /** Creates a new class. The times, capacity and fee are checked by their setters. */
-    public ClassSession(String id, String instructorId, String title, Discipline discipline,
-            LocalDate date, LocalTime startTime, LocalTime endTime, String room, int capacity, double fee)
+    public ClassSession(String id, String instructorId, ClassTitle title, Discipline discipline,
+            LocalDate date, LocalTime startTime, LocalTime endTime, Room room, int capacity, double fee)
             throws ValidationException {
         this(id, instructorId, title, discipline, date, startTime, endTime, room, capacity, fee,
                 ClassStatus.OPEN);
@@ -43,8 +45,8 @@ public class ClassSession extends BaseEntity { // OOP: inheritance
     }
 
     /** Creates a class loaded from the file. */
-    public ClassSession(String id, String instructorId, String title, Discipline discipline,
-            LocalDate date, LocalTime startTime, LocalTime endTime, String room, int capacity,
+    public ClassSession(String id, String instructorId, ClassTitle title, Discipline discipline,
+            LocalDate date, LocalTime startTime, LocalTime endTime, Room room, int capacity,
             double fee, ClassStatus status) {
         super(id);
         this.instructorId = instructorId;
@@ -88,23 +90,23 @@ public class ClassSession extends BaseEntity { // OOP: inheritance
 
     @Override
     public String toFileLine() {
-        return String.join(Constants.DELIMITER, getId(), instructorId, title, discipline.name(),
+        return String.join(Constants.DELIMITER, getId(), instructorId, title.name(), discipline.name(),
                 DateUtil.formatDate(date), DateUtil.formatTime(startTime), DateUtil.formatTime(endTime),
-                room, String.valueOf(capacity), MoneyUtil.formatAmount(fee), status.name());
+                room.name(), String.valueOf(capacity), MoneyUtil.formatAmount(fee), status.name());
     }
 
     @Override
     public boolean matches(String keyword) {
         return getId().toLowerCase().contains(keyword)
-                || title.toLowerCase().contains(keyword)
+                || title.getDisplayName().toLowerCase().contains(keyword)
                 || discipline.getDisplayName().toLowerCase().contains(keyword)
-                || room.toLowerCase().contains(keyword);
+                || room.getDisplayName().toLowerCase().contains(keyword);
     }
 
     // OOP: overriding toString - combo boxes show the title, date and time
     @Override
     public String toString() {
-        return title + " - " + DateUtil.formatDate(date) + " " + getTimeText();
+        return title.getDisplayName() + " - " + DateUtil.formatDate(date) + " " + getTimeText();
     }
 
     /** Returns the instructor's user ID. */
@@ -113,12 +115,12 @@ public class ClassSession extends BaseEntity { // OOP: inheritance
     }
 
     /** Returns the title. */
-    public String getTitle() {
+    public ClassTitle getTitle() {
         return title;
     }
 
     /** Sets the title. */
-    public void setTitle(String title) {
+    public void setTitle(ClassTitle title) {
         this.title = title;
     }
 
@@ -162,12 +164,12 @@ public class ClassSession extends BaseEntity { // OOP: inheritance
     }
 
     /** Returns the room. */
-    public String getRoom() {
+    public Room getRoom() {
         return room;
     }
 
     /** Sets the room. */
-    public void setRoom(String room) {
+    public void setRoom(Room room) {
         this.room = room;
     }
 

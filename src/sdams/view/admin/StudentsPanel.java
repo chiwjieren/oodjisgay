@@ -22,8 +22,7 @@ public class StudentsPanel extends UserTablePanel { // OOP: inheritance
 
     /** Builds the screen. */
     public StudentsPanel(UserService userService) {
-        super("Students", "Create, view, search, update and delete students.",
-                COLUMNS, "students", "Add student", userService);
+        super("Students", COLUMNS, "students", "Add student", userService);
     }
 
     @Override

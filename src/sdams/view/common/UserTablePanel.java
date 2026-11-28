@@ -18,9 +18,9 @@ public abstract class UserTablePanel extends BaseTablePanel { // OOP: inheritanc
     private final UserService userService;
 
     /** Builds the screen and its three buttons. */
-    protected UserTablePanel(String title, String subtitle, String[] columnNames, String itemName,
+    protected UserTablePanel(String title, String[] columnNames, String itemName,
             String addButtonText, UserService userService) {
-        super(title, subtitle, columnNames, itemName);
+        super(title, columnNames, itemName);
         this.userService = userService;
         addButton(Theme.primaryButton(addButtonText)).addActionListener(e -> addUser());
         addButton(Theme.plainButton(Constants.BUTTON_EDIT_SELECTED)).addActionListener(e -> editUser());

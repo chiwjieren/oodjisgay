@@ -5,7 +5,6 @@ import java.util.List;
 import sdams.exception.SdamsException;
 import sdams.model.Equipment;
 import sdams.model.FacilityProblem;
-import sdams.model.enums.MenuItem;
 import sdams.service.AppServices;
 import sdams.view.common.DashboardPanel;
 import sdams.view.common.SummaryCard;
@@ -28,9 +27,6 @@ public class FacilitiesDashboard extends DashboardPanel { // OOP: inheritance
     public FacilitiesDashboard(AppServices services) {
         super("Open facility problems", COLUMNS);
         this.services = services;
-        addQuickAction(MenuItem.EQUIPMENT_INVENTORY);
-        addQuickAction(MenuItem.MANAGE_PROBLEMS);
-        addQuickAction(MenuItem.STOCK_REPORT);
     }
 
     @Override
@@ -46,7 +42,7 @@ public class FacilitiesDashboard extends DashboardPanel { // OOP: inheritance
         for (FacilityProblem problem : services.getFacilityProblemService().getAll()) {
             if (problem.isOpen()) {
                 rows.add(new String[] {problem.getId(), problem.getCategory().getDisplayName(),
-                    problem.getLocation(), problem.getStatus().name()});
+                    problem.getLocation().getDisplayName(), problem.getStatus().name()});
             }
         }
         itemsCard.setValue(String.valueOf(items.size()));

@@ -35,8 +35,7 @@ public class AttendanceRecordsPanel extends BaseTablePanel { // OOP: inheritance
 
     /** Builds the screen. The search box matches student, class and instructor names or IDs. */
     public AttendanceRecordsPanel(AppServices services, String officerId) {
-        super("Attendance Records", "Search records by student, class, instructor, discipline and date.",
-                COLUMNS, "records");
+        super("Attendance Records", COLUMNS, "records");
         this.services = services;
         this.officerId = officerId;
         addButton(Theme.plainButton(Constants.BUTTON_EDIT_SELECTED)).addActionListener(e -> editRecord());
@@ -56,7 +55,7 @@ public class AttendanceRecordsPanel extends BaseTablePanel { // OOP: inheritance
                 continue;
             }
             String[] row = {record.getId(), services.getUserService().getName(record.getStudentId()),
-                classSession.getTitle(), services.getUserService().getName(classSession.getInstructorId()),
+                classSession.getTitle().getDisplayName(), services.getUserService().getName(classSession.getInstructorId()),
                 classSession.getDiscipline().getDisplayName(), DateUtil.formatDate(classSession.getDate()),
                 record.getStatus().name()};
             // Also match IDs, e.g. U008 or CL001

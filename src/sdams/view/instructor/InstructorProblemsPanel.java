@@ -30,8 +30,7 @@ public class InstructorProblemsPanel extends BaseTablePanel { // OOP: inheritanc
 
     /** Builds the screen for one instructor. */
     public InstructorProblemsPanel(FacilityProblemService problemService, String instructorId) {
-        super("Facility Problems", "Report problems such as damaged mats, lighting or air-conditioning.",
-                COLUMNS, "problems");
+        super("Facility Problems", COLUMNS, "problems");
         this.problemService = problemService;
         this.instructorId = instructorId;
         addButton(Theme.primaryButton("Report problem")).addActionListener(e -> reportProblem());
@@ -45,7 +44,7 @@ public class InstructorProblemsPanel extends BaseTablePanel { // OOP: inheritanc
         for (FacilityProblem problem : problemService.getByReporter(instructorId)) {
             if (problem.matches(keyword) && comboMatches(statusFilter, problem.getStatus())) {
                 rows.add(new String[] {problem.getId(), problem.getCategory().getDisplayName(),
-                    problem.getLocation(), DateUtil.formatDate(problem.getReportDate()),
+                    problem.getLocation().getDisplayName(), DateUtil.formatDate(problem.getReportDate()),
                     problem.getStatus().name(), problem.getRemarks()});
             }
         }

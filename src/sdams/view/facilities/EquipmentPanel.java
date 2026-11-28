@@ -30,8 +30,7 @@ public class EquipmentPanel extends BaseTablePanel { // OOP: inheritance
 
     /** Builds the screen. */
     public EquipmentPanel(EquipmentService equipmentService) {
-        super("Equipment Inventory", "Mats, punching bags, gloves, uniforms and other training equipment.",
-                COLUMNS, "items");
+        super("Equipment Inventory", COLUMNS, "items");
         this.equipmentService = equipmentService;
         addButton(Theme.primaryButton("Add equipment")).addActionListener(e -> addItem());
         addButton(Theme.plainButton(Constants.BUTTON_EDIT_SELECTED)).addActionListener(e -> editItem());

@@ -1,18 +1,18 @@
 package sdams.view.attendance;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.DefaultCellEditor;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
-import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 import sdams.exception.SdamsException;
 import sdams.model.AttendanceRecord;
@@ -21,7 +21,7 @@ import sdams.model.ClassSession;
 import sdams.model.enums.AttendanceStatus;
 import sdams.service.AppServices;
 import sdams.util.Constants;
-import sdams.util.DateUtil;
+import sdams.view.common.DateTimeSpinner;
 import sdams.view.common.Refreshable;
 import sdams.view.common.Theme;
 import sdams.view.common.UiHelper;
@@ -35,12 +35,11 @@ public class TakeAttendancePanel extends JPanel implements Refreshable { // OOP:
 
     private static final String[] COLUMNS = {"Student ID", "Student", "Booking ID", "Attendance"};
     private static final int STATUS_COLUMN = 3;
-    private static final int DATE_COLUMNS = 8;
 
     private final AppServices services;
     private final String officerId;
+    private final DateTimeSpinner dateSpinner = new DateTimeSpinner(DateTimeSpinner.DATE); // starts at today
     private final JComboBox<ClassSession> classBox = new JComboBox<>();
-    private final JTextField dateField = new JTextField(DATE_COLUMNS);
     private final DefaultTableModel tableModel;
     private final JTable table;
     // The bookings shown in the table, in the same order as the rows
@@ -68,8 +67,7 @@ public class TakeAttendancePanel extends JPanel implements Refreshable { // OOP:
 
         JPanel top = new JPanel(new BorderLayout(0, Theme.GAP));
         top.setOpaque(false);
-        top.add(UiHelper.heading("Take Attendance", "Mark students present, absent or late after the class."),
-                BorderLayout.NORTH);
+        top.add(UiHelper.title("Take Attendance"), BorderLayout.NORTH);
         top.add(buildChooser(), BorderLayout.CENTER);
         add(top, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
@@ -79,9 +77,11 @@ public class TakeAttendancePanel extends JPanel implements Refreshable { // OOP:
     private JPanel buildChooser() {
         JPanel chooser = new JPanel(new FlowLayout(FlowLayout.LEFT, Theme.GAP, 0));
         chooser.setOpaque(false);
-        dateField.setEditable(false); // shows the date of the chosen class
+        // Pick the day first, then one of that day's classes
+        classBox.setPreferredSize(new Dimension(Theme.CHOOSER_WIDTH, dateSpinner.getPreferredSize().height));
+        chooser.add(labelled(Constants.FIELD_DATE, dateSpinner));
         chooser.add(labelled(Constants.FIELD_CLASS, classBox));
-        chooser.add(labelled(Constants.FIELD_DATE, dateField));
+        dateSpinner.addChangeListener(e -> loadClasses());
         classBox.addActionListener(e -> loadStudents());
         return chooser;
     }
@@ -105,18 +105,22 @@ public class TakeAttendancePanel extends JPanel implements Refreshable { // OOP:
         resetButton.addActionListener(e -> loadStudents()); // reloads the saved values
         buttons.add(saveButton);
         buttons.add(resetButton);
-        JLabel hint = UiHelper.subtitle("Corrections can be saved again later");
         bar.add(buttons, BorderLayout.WEST);
-        bar.add(hint, BorderLayout.EAST);
         return bar;
     }
 
     /** Reloads the list of classes. Called each time the screen is shown. */
     @Override
     public void refresh() {
+        loadClasses();
+    }
+
+    // Lists the chosen day's classes that have started and weren't cancelled
+    private void loadClasses() {
         classBox.removeAllItems();
         try {
-            for (ClassSession classSession : services.getClassService().getClassesForAttendance()) {
+            LocalDate date = dateSpinner.getLocalDate();
+            for (ClassSession classSession : services.getClassService().getClassesForAttendance(date)) {
                 classBox.addItem(classSession);
             }
         } catch (SdamsException e) {
@@ -132,10 +136,8 @@ public class TakeAttendancePanel extends JPanel implements Refreshable { // OOP:
         bookings.clear();
         ClassSession classSession = (ClassSession) classBox.getSelectedItem();
         if (classSession == null) {
-            dateField.setText("");
             return;
         }
-        dateField.setText(DateUtil.formatDate(classSession.getDate()));
         try {
             for (Booking booking : services.getBookingService().getActiveByClass(classSession.getId())) {
                 AttendanceRecord record = services.getAttendanceService().findByBooking(booking.getId());

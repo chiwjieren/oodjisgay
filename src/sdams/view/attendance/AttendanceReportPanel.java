@@ -39,7 +39,7 @@ public class AttendanceReportPanel extends BaseTablePanel { // OOP: inheritance
 
     /** Builds the report screen with its Export button. */
     public AttendanceReportPanel(AttendanceService attendanceService) {
-        super("Attendance Report", "Totals attended (present or late), absent and late.", COLUMNS, "rows");
+        super("Attendance Report", COLUMNS, "rows");
         this.attendanceService = attendanceService;
         addFilter(Constants.FIELD_SUMMARISE_BY, groupBox);
         groupBox.addActionListener(e -> reloadTable());

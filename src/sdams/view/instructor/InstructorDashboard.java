@@ -5,7 +5,6 @@ import java.util.List;
 import sdams.exception.SdamsException;
 import sdams.model.ClassSession;
 import sdams.model.FacilityProblem;
-import sdams.model.enums.MenuItem;
 import sdams.service.AppServices;
 import sdams.service.RatingService;
 import sdams.util.DateUtil;
@@ -33,9 +32,6 @@ public class InstructorDashboard extends DashboardPanel { // OOP: inheritance
         super("Upcoming classes", COLUMNS);
         this.services = services;
         this.instructorId = instructorId;
-        addQuickAction(MenuItem.MY_CLASSES);
-        addQuickAction(MenuItem.REPORT_PROBLEMS);
-        addQuickAction(MenuItem.MY_RATINGS);
     }
 
     @Override
@@ -44,7 +40,7 @@ public class InstructorDashboard extends DashboardPanel { // OOP: inheritance
         for (ClassSession classSession : services.getClassService().getByInstructor(instructorId)) {
             if (classSession.isOpenOrFull()) {
                 int booked = services.getBookingService().countActiveBookings(classSession.getId());
-                rows.add(new String[] {classSession.getTitle(), DateUtil.formatDate(classSession.getDate()),
+                rows.add(new String[] {classSession.getTitle().getDisplayName(), DateUtil.formatDate(classSession.getDate()),
                     classSession.getTimeText(), classSession.getSeatsText(booked), classSession.getStatus().name()});
             }
         }

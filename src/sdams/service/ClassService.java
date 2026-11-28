@@ -10,7 +10,9 @@ import sdams.exception.SdamsException;
 import sdams.exception.ValidationException;
 import sdams.model.ClassSession;
 import sdams.model.enums.ClassStatus;
+import sdams.model.enums.ClassTitle;
 import sdams.model.enums.Discipline;
+import sdams.model.enums.Room;
 import sdams.util.Constants;
 import sdams.util.DateUtil;
 import sdams.util.FileHandler;
@@ -34,9 +36,9 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
     @Override
     protected ClassSession parseLine(String[] parts) throws FileFormatException {
         checkFieldCount(parts, FIELD_COUNT);
-        return new ClassSession(parts[0], parts[1], parts[2], Discipline.valueOf(parts[3]),
+        return new ClassSession(parts[0], parts[1], ClassTitle.valueOf(parts[2]), Discipline.valueOf(parts[3]),
                 DateUtil.parseDate(parts[4]), DateUtil.parseTime(parts[5]), DateUtil.parseTime(parts[6]),
-                parts[7], Integer.parseInt(parts[8]), Double.parseDouble(parts[9]),
+                Room.valueOf(parts[7]), Integer.parseInt(parts[8]), Double.parseDouble(parts[9]),
                 ClassStatus.valueOf(parts[10]));
     }
 
@@ -56,8 +58,8 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
     }
 
     /** Validates the form values and saves a new OPEN class. */
-    public ClassSession addClass(String instructorId, String title, Discipline discipline, String date,
-            String startTime, String endTime, String room, String capacity, String fee) throws SdamsException {
+    public ClassSession addClass(String instructorId, ClassTitle title, Discipline discipline, String date,
+            String startTime, String endTime, Room room, String capacity, String fee) throws SdamsException {
         ClassSession classSession = readForm(nextId(), instructorId, title, discipline, date, startTime,
                 endTime, room, capacity, fee);
         checkNoClash(classSession);
@@ -66,8 +68,8 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
     }
 
     /** Saves changes to one of the instructor's classes. bookedSeats is how many students have booked it. */
-    public void updateClass(String classId, String instructorId, String title, Discipline discipline,
-            String date, String startTime, String endTime, String room, String capacity, String fee,
+    public void updateClass(String classId, String instructorId, ClassTitle title, Discipline discipline,
+            String date, String startTime, String endTime, Room room, String capacity, String fee,
             int bookedSeats) throws SdamsException {
         ClassSession oldClass = findChangeableClass(classId, instructorId);
         ClassSession newClass = readForm(classId, instructorId, title, discipline, date,
@@ -145,6 +147,18 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
         return results;
     }
 
+    // OOP: polymorphism (overloading) - same list, narrowed to one day
+    /** Returns the classes on one day that are ready for attendance. */
+    public List<ClassSession> getClassesForAttendance(LocalDate date) throws SdamsException {
+        List<ClassSession> results = new ArrayList<>();
+        for (ClassSession classSession : getClassesForAttendance()) {
+            if (classSession.getDate().equals(date)) {
+                results.add(classSession);
+            }
+        }
+        return results;
+    }
+
     /** Returns OPEN classes of the same discipline, other than the current one, for a reschedule. */
     public List<ClassSession> getRescheduleChoices(ClassSession current) throws SdamsException {
         List<ClassSession> results = new ArrayList<>();
@@ -164,23 +178,26 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
         if (classSession == null) {
             return classId;
         }
-        return classSession.getTitle();
+        return classSession.getTitle().getDisplayName();
     }
 
     // Checks every field and builds the class. Same rules for Add and Edit.
-    private ClassSession readForm(String id, String instructorId, String title, Discipline discipline,
-            String dateText, String startText, String endText, String room, String capacityText,
+    private ClassSession readForm(String id, String instructorId, ClassTitle title, Discipline discipline,
+            String dateText, String startText, String endText, Room room, String capacityText,
             String feeText) throws ValidationException {
-        String cleanTitle = Validator.requireText(Constants.FIELD_TITLE, title);
         Validator.requireSelected(Constants.FIELD_DISCIPLINE, discipline);
+        Validator.requireSelected(Constants.FIELD_TITLE, title);
+        if (title.getDiscipline() != discipline) {
+            throw new ValidationException(Constants.FIELD_TITLE, Constants.MSG_TITLE_DISCIPLINE);
+        }
         LocalDate date = Validator.requireDate(Constants.FIELD_DATE, dateText);
         LocalTime start = Validator.requireTime(Constants.FIELD_START_TIME, startText);
         LocalTime end = Validator.requireTime(Constants.FIELD_END_TIME, endText);
-        String cleanRoom = Validator.requireText(Constants.FIELD_ROOM, room);
+        Validator.requireSelected(Constants.FIELD_ROOM, room);
         int capacity = Validator.requirePositiveNumber(Constants.FIELD_CAPACITY, capacityText);
         double fee = Validator.requireAmount(Constants.FIELD_FEE, feeText);
-        ClassSession classSession = new ClassSession(id, instructorId, cleanTitle, discipline, date,
-                start, end, cleanRoom, capacity, fee);
+        ClassSession classSession = new ClassSession(id, instructorId, title, discipline, date,
+                start, end, room, capacity, fee);
         if (classSession.isPast()) {
             throw new ValidationException(Constants.FIELD_DATE, Constants.MSG_CLASS_IN_PAST);
         }
@@ -197,7 +214,7 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
             if (other.getInstructorId().equals(newClass.getInstructorId())) {
                 throw new ValidationException(Constants.FIELD_START_TIME, Constants.MSG_TIME_CLASH);
             }
-            if (other.getRoom().equalsIgnoreCase(newClass.getRoom())) {
+            if (other.getRoom() == newClass.getRoom()) {
                 throw new ValidationException(Constants.FIELD_ROOM, Constants.MSG_ROOM_CLASH);
             }
         }
@@ -205,8 +222,11 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
 
     // Cancelled and completed classes are history and can't change
     private void checkCanChange(ClassSession classSession) throws BusinessRuleException {
-        if (!classSession.isOpenOrFull()) {
-            throw new BusinessRuleException(Constants.MSG_CLASS_LOCKED);
+        if (classSession.getStatus() == ClassStatus.CANCELLED) {
+            throw new BusinessRuleException(Constants.MSG_CLASS_ALREADY_CANCELLED);
+        }
+        if (classSession.getStatus() == ClassStatus.COMPLETED) {
+            throw new BusinessRuleException(Constants.MSG_CLASS_COMPLETED);
         }
     }
 

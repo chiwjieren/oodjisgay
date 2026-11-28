@@ -26,7 +26,7 @@ public class MyRatingsPanel extends BaseTablePanel { // OOP: inheritance
 
     /** Builds the screen for one instructor. Read-only, so it has no buttons. */
     public MyRatingsPanel(AppServices services, String instructorId) {
-        super("My Ratings", "Scores and comments given by students.", COLUMNS, "ratings");
+        super("My Ratings", COLUMNS, "ratings");
         this.services = services;
         this.instructorId = instructorId;
         addSummaryCard(averageCard);

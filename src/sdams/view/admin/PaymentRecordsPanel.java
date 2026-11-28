@@ -32,7 +32,7 @@ public class PaymentRecordsPanel extends BaseTablePanel { // OOP: inheritance
 
     /** Builds the screen. It has no buttons: payment records are read-only here. */
     public PaymentRecordsPanel(AppServices services) {
-        super("Payment Records", "View and filter past payments made by students.", COLUMNS, "records");
+        super("Payment Records", COLUMNS, "records");
         this.services = services;
     }
 

@@ -15,14 +15,16 @@ import sdams.model.UserFactory;
 import sdams.model.enums.AttendanceStatus;
 import sdams.model.enums.BookingStatus;
 import sdams.model.enums.ClassStatus;
-import sdams.model.enums.Discipline;
+import sdams.model.enums.ClassTitle;
 import sdams.model.enums.EquipmentCategory;
 import sdams.model.enums.EquipmentCondition;
+import sdams.model.enums.Location;
 import sdams.model.enums.PaymentMethod;
 import sdams.model.enums.PaymentStatus;
 import sdams.model.enums.ProblemCategory;
 import sdams.model.enums.ProblemStatus;
 import sdams.model.enums.Role;
+import sdams.model.enums.Room;
 import sdams.model.enums.UserStatus;
 import sdams.util.Constants;
 import sdams.util.FileHandler;
@@ -38,7 +40,7 @@ import sdams.util.PasswordHasher;
 public class SampleDataBuilder {
 
     private static final String OFFICER_ID = "U014";
-    private static final String FACILITIES_NAME = "Farid Ismail";
+    private static final String FACILITIES_ID = "U013";
 
     private final FileHandler fileHandler = new FileHandler();
     private final LocalDate today = LocalDate.now();
@@ -88,8 +90,10 @@ public class SampleDataBuilder {
         addUser(Role.STUDENT, "U010", "ravi", "student123", "Ravi Kumar", "0123456710", UserStatus.ACTIVE, "GREEN");
         addUser(Role.STUDENT, "U011", "sarah", "student123", "Sarah Lim", "0123456711", UserStatus.ACTIVE, "BLUE");
         addUser(Role.STUDENT, "U012", "jason", "student123", "Jason Ng", "0123456712", UserStatus.INACTIVE, "WHITE");
-        addUser(Role.FACILITIES, "U013", "facilities", "facilities123", FACILITIES_NAME, "0123456713", UserStatus.ACTIVE, "");
+        addUser(Role.FACILITIES, FACILITIES_ID, "facilities", "facilities123", "Farid Ismail", "0123456713", UserStatus.ACTIVE, "");
         addUser(Role.ATTENDANCE, OFFICER_ID, "attendance", "attendance123", "Grace Lee", "0123456714", UserStatus.ACTIVE, "");
+        addUser(Role.INSTRUCTOR, "U015", "kelwintan", "instructor67", "Kelwin Tan", "0123456715", UserStatus.ACTIVE, "JUDO");
+        addUser(Role.FACILITIES, "U016", "amir", "facilities123", "Amir Hassan", "0123456716", UserStatus.ACTIVE, "");
     }
 
     private void addUser(Role role, String id, String username, String password, String fullName,
@@ -102,23 +106,24 @@ public class SampleDataBuilder {
 
     // Past (completed), future, full and cancelled classes; CL008 (yesterday) still needs attendance
     private void addClasses() {
-        addClass("CL001", "U004", "Karate Basics", Discipline.KARATE, -14, "18:00", "19:30", "Dojo 1", 10, 50, ClassStatus.COMPLETED);
-        addClass("CL002", "U005", "Judo Throws", Discipline.JUDO, -7, "10:00", "11:30", "Dojo 2", 8, 60, ClassStatus.COMPLETED);
-        addClass("CL003", "U006", "Taekwondo Kicks", Discipline.TAEKWONDO, -3, "17:00", "18:00", "Dojo 3", 6, 45, ClassStatus.COMPLETED);
-        addClass("CL004", "U004", "Karate Kata", Discipline.KARATE, 3, "18:00", "19:30", "Dojo 1", 10, 50, ClassStatus.OPEN);
-        addClass("CL005", "U005", "Judo Groundwork", Discipline.JUDO, 5, "10:00", "11:30", "Dojo 2", 2, 60, ClassStatus.FULL);
-        addClass("CL006", "U004", "Karate Self Defence", Discipline.KARATE, 7, "18:00", "19:00", "Dojo 1", 12, 40, ClassStatus.CANCELLED);
-        addClass("CL007", "U006", "Taekwondo Sparring", Discipline.TAEKWONDO, 10, "17:00", "18:30", "Dojo 3", 8, 55, ClassStatus.OPEN);
-        addClass("CL008", "U004", "Karate Sparring", Discipline.KARATE, -1, "19:00", "20:00", "Dojo 1", 10, 50, ClassStatus.COMPLETED);
-        addClass("CL009", "U005", "Judo Basics", Discipline.JUDO, -40, "10:00", "11:30", "Dojo 2", 8, 60, ClassStatus.COMPLETED);
-        addClass("CL010", "U005", "Judo Throws II", Discipline.JUDO, 12, "10:00", "11:30", "Dojo 2", 8, 60, ClassStatus.OPEN);
-        addClass("CL011", "U005", "Judo Randori", Discipline.JUDO, 3, "19:00", "20:00", "Dojo 2", 10, 40, ClassStatus.OPEN); // overlaps CL004, to demo the booking clash
-        addClass("CL012", "U006", "Taekwondo Evening", Discipline.TAEKWONDO, 0, "21:00", "22:00", "Dojo 3", 8, 45, ClassStatus.OPEN); // today, for the attendance dashboard
+        addClass("CL001", "U004", ClassTitle.KARATE_BASICS, -14, "18:00", "19:30", Room.DOJO_1, 10, 50, ClassStatus.COMPLETED);
+        addClass("CL002", "U005", ClassTitle.JUDO_THROWS, -7, "10:00", "11:30", Room.DOJO_2, 8, 60, ClassStatus.COMPLETED);
+        addClass("CL003", "U006", ClassTitle.TAEKWONDO_KICKS, -3, "17:00", "18:00", Room.DOJO_3, 6, 45, ClassStatus.COMPLETED);
+        addClass("CL004", "U004", ClassTitle.KARATE_KATA, 3, "18:00", "19:30", Room.DOJO_1, 10, 50, ClassStatus.OPEN);
+        addClass("CL005", "U005", ClassTitle.JUDO_GROUNDWORK, 5, "10:00", "11:30", Room.DOJO_2, 2, 60, ClassStatus.FULL);
+        addClass("CL006", "U004", ClassTitle.KARATE_SELF_DEFENCE, 7, "18:00", "19:00", Room.DOJO_1, 12, 40, ClassStatus.CANCELLED);
+        addClass("CL007", "U006", ClassTitle.TAEKWONDO_SPARRING, 10, "17:00", "18:30", Room.DOJO_3, 8, 55, ClassStatus.OPEN);
+        addClass("CL008", "U004", ClassTitle.KARATE_SPARRING, -1, "19:00", "20:00", Room.DOJO_1, 10, 50, ClassStatus.COMPLETED);
+        addClass("CL009", "U005", ClassTitle.JUDO_BASICS, -40, "10:00", "11:30", Room.DOJO_2, 8, 60, ClassStatus.COMPLETED);
+        addClass("CL010", "U005", ClassTitle.JUDO_THROWS, 12, "10:00", "11:30", Room.DOJO_2, 8, 60, ClassStatus.OPEN);
+        addClass("CL011", "U005", ClassTitle.JUDO_RANDORI, 3, "19:00", "20:00", Room.DOJO_2, 10, 40, ClassStatus.OPEN); // overlaps CL004, to demo the booking clash
+        addClass("CL012", "U006", ClassTitle.TAEKWONDO_BASICS, 0, "21:00", "22:00", Room.DOJO_3, 8, 45, ClassStatus.OPEN); // today, for the attendance dashboard
+        addClass("CL013", "U015", ClassTitle.JUDO_BASICS, 6, "20:00", "21:30", Room.MAIN_HALL, 12, 55, ClassStatus.OPEN);
     }
 
-    private void addClass(String id, String instructorId, String title, Discipline discipline, int daysFromToday,
-            String start, String end, String room, int capacity, double fee, ClassStatus status) {
-        ClassSession classSession = new ClassSession(id, instructorId, title, discipline,
+    private void addClass(String id, String instructorId, ClassTitle title, int daysFromToday,
+            String start, String end, Room room, int capacity, double fee, ClassStatus status) {
+        ClassSession classSession = new ClassSession(id, instructorId, title, title.getDiscipline(),
                 today.plusDays(daysFromToday), LocalTime.parse(start), LocalTime.parse(end), room,
                 capacity, fee, status);
         classLines.add(classSession.toFileLine());
@@ -198,18 +203,18 @@ public class SampleDataBuilder {
 
     // Problems in every status
     private void addProblems() {
-        addProblem("FP001", "U004", ProblemCategory.DAMAGED_MATS, "Torn mat in the corner.", "Dojo 1", -2,
+        addProblem("FP001", "U004", ProblemCategory.DAMAGED_MATS, "Torn mat in the corner.", Location.DOJO_1, -2,
                 ProblemStatus.REPORTED, "", "");
-        addProblem("FP002", "U005", ProblemCategory.LIGHTING, "Two ceiling lights keep flickering.", "Dojo 2", -6,
-                ProblemStatus.IN_PROGRESS, FACILITIES_NAME, "Replacement tubes ordered.");
-        addProblem("FP003", "U006", ProblemCategory.AIR_CONDITIONING, "Air-conditioning is not cooling.", "Dojo 3", -12,
-                ProblemStatus.RESOLVED, FACILITIES_NAME, "Gas refilled and tested.");
-        addProblem("FP004", "U004", ProblemCategory.PLUMBING, "Leaking tap in the changing room.", "Changing room", -1,
+        addProblem("FP002", "U005", ProblemCategory.LIGHTING, "Two ceiling lights keep flickering.", Location.DOJO_2, -6,
+                ProblemStatus.IN_PROGRESS, FACILITIES_ID, "Replacement tubes ordered.");
+        addProblem("FP003", "U006", ProblemCategory.AIR_CONDITIONING, "Air-conditioning is not cooling.", Location.DOJO_3, -12,
+                ProblemStatus.RESOLVED, "U016", "Gas refilled and tested.");
+        addProblem("FP004", "U004", ProblemCategory.PLUMBING, "Leaking tap in the changing room.", Location.CHANGING_ROOM, -1,
                 ProblemStatus.REPORTED, "", "");
     }
 
     private void addProblem(String id, String reportedBy, ProblemCategory category, String description,
-            String location, int daysFromToday, ProblemStatus status, String assignedTo, String remarks) {
+            Location location, int daysFromToday, ProblemStatus status, String assignedTo, String remarks) {
         LocalDate reportDate = today.plusDays(daysFromToday);
         FacilityProblem problem = new FacilityProblem(id, reportedBy, category, description, location,
                 reportDate, status, assignedTo, remarks, reportDate);

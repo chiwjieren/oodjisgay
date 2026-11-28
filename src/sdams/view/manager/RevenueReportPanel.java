@@ -49,8 +49,7 @@ public class RevenueReportPanel extends BaseTablePanel { // OOP: inheritance
 
     /** Builds the report. It opens on the current month. */
     public RevenueReportPanel(ReportService reportService) {
-        super("Revenue Report", "Paid class registrations and total revenue. Refunds are not counted.",
-                COLUMNS, "rows");
+        super("Revenue Report", COLUMNS, "rows");
         this.reportService = reportService;
         for (Month month : Month.values()) {
             monthBox.addItem(month.getDisplayName(TextStyle.FULL, Locale.ENGLISH));

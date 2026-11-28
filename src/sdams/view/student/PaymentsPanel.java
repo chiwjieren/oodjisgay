@@ -48,7 +48,7 @@ public class PaymentsPanel extends BaseTablePanel { // OOP: inheritance
 
     /** Builds the payment form and the payment history for one student. */
     public PaymentsPanel(AppServices services, String studentId) {
-        super("Payments", "Pay for booked classes and view past payments.", COLUMNS, "payments");
+        super("Payments", COLUMNS, "payments");
         this.services = services;
         this.studentId = studentId;
         addSidePanel(buildPayForm());
@@ -102,9 +102,16 @@ public class PaymentsPanel extends BaseTablePanel { // OOP: inheritance
         try {
             ClassSession classSession = (ClassSession) bookingBox.getSelectedItem();
             Validator.requireSelected(Constants.FIELD_BOOKING_TO_PAY, classSession);
+            PaymentMethod method = (PaymentMethod) methodBox.getSelectedItem();
+            Validator.requireSelected(Constants.FIELD_PAYMENT_METHOD, method);
+            // Show exactly what will be paid, so nobody pays by accident
+            String question = String.format(Constants.MSG_CONFIRM_PAY, MoneyUtil.formatMoney(classSession.getFee()),
+                    classSession, method.getDisplayName());
+            if (!UiHelper.confirm(this, question)) {
+                return;
+            }
             Booking booking = unpaidBookings.get(bookingBox.getSelectedIndex());
-            services.getBookingService().payBooking(booking.getId(), studentId,
-                    (PaymentMethod) methodBox.getSelectedItem());
+            services.getBookingService().payBooking(booking.getId(), studentId, method);
             refresh();
             UiHelper.showInfo(this, Constants.MSG_PAID);
         } catch (ValidationException e) {

@@ -31,8 +31,7 @@ public class StaffReportPanel extends BaseTablePanel { // OOP: inheritance
 
     /** Builds the report. It is read-only, so it has no buttons. */
     public StaffReportPanel(AppServices services) {
-        super("Staff Report", "Administrators, instructors, facilities officers and attendance officers. "
-                + "Search by name.", COLUMNS, "staff");
+        super("Staff Report", COLUMNS, "staff");
         this.services = services;
         for (int i = 0; i < cards.length; i++) {
             cards[i] = new SummaryCard(CARD_LABELS[i]);

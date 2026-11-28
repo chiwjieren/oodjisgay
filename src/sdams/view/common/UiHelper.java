@@ -2,13 +2,15 @@ package sdams.view.common;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
-import java.awt.GridLayout;
+import java.awt.Window;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 /**
  * Small building blocks every screen uses: labels, cards and message boxes.
@@ -67,6 +69,18 @@ public final class UiHelper {
         return label;
     }
 
+    /** Puts a message in an error label, wrapped to the label's width so long messages aren't cut off. */
+    public static void setErrorText(JLabel label, String message) {
+        String safe = message.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+        int width = Math.max(label.getWidth() - Theme.SMALL_GAP, Theme.MIN_ERROR_WIDTH);
+        label.setText("<html><div style='width:" + width + "px'>" + safe + "</div></html>");
+        // A dialog is sized to its contents, so it has to grow to show the extra lines
+        Window window = SwingUtilities.getWindowAncestor(label);
+        if (window instanceof JDialog) {
+            window.pack();
+        }
+    }
+
     /** Label on top, field in the middle, error underneath. */
     public static JPanel fieldBlock(String labelText, JComponent field, JLabel errorLabel) {
         JPanel block = new JPanel(new BorderLayout(0, Theme.SMALL_GAP));
@@ -75,15 +89,6 @@ public final class UiHelper {
         block.add(field, BorderLayout.CENTER);
         block.add(errorLabel, BorderLayout.SOUTH);
         return block;
-    }
-
-    /** Page title with a grey subtitle underneath. */
-    public static JPanel heading(String titleText, String subtitleText) {
-        JPanel heading = new JPanel(new GridLayout(2, 1));
-        heading.setOpaque(false);
-        heading.add(title(titleText));
-        heading.add(subtitle(subtitleText));
-        return heading;
     }
 
     /** Gives a screen the standard grey background and outer padding. */

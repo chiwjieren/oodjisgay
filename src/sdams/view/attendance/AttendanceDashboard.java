@@ -9,7 +9,6 @@ import sdams.model.Booking;
 import sdams.model.ClassSession;
 import sdams.model.enums.AttendanceStatus;
 import sdams.model.enums.ClassStatus;
-import sdams.model.enums.MenuItem;
 import sdams.service.AppServices;
 import sdams.util.DateUtil;
 import sdams.view.common.DashboardPanel;
@@ -34,9 +33,6 @@ public class AttendanceDashboard extends DashboardPanel { // OOP: inheritance
     public AttendanceDashboard(AppServices services) {
         super("Classes awaiting attendance", COLUMNS);
         this.services = services;
-        addQuickAction(MenuItem.TAKE_ATTENDANCE);
-        addQuickAction(MenuItem.ATTENDANCE_RECORDS);
-        addQuickAction(MenuItem.ATTENDANCE_REPORT);
     }
 
     @Override
@@ -45,7 +41,7 @@ public class AttendanceDashboard extends DashboardPanel { // OOP: inheritance
         for (ClassSession classSession : services.getClassService().getClassesForAttendance()) {
             int notMarked = countNotMarked(classSession);
             if (notMarked > 0) {
-                rows.add(new String[] {classSession.getTitle(),
+                rows.add(new String[] {classSession.getTitle().getDisplayName(),
                     services.getUserService().getName(classSession.getInstructorId()),
                     DateUtil.formatDate(classSession.getDate()), String.valueOf(notMarked)});
             }

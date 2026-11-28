@@ -28,7 +28,9 @@ public class RuleChecks {
         String folder = copySampleData();
         RuleChecks checks = new RuleChecks();
         checks.runValidatorChecks();
-        new WorkflowChecks(checks, new AppServices(new FileHandler(folder)), folder).runAll();
+        AppServices services = new AppServices(new FileHandler(folder));
+        new WorkflowChecks(checks, services, folder).runAll();
+        new ClassRuleChecks(checks, services).runAll();
         System.out.println();
         System.out.println(checks.passed + " passed, " + checks.failed + " failed");
         if (checks.failed > 0) {

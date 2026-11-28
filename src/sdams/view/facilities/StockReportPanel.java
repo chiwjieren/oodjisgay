@@ -27,8 +27,7 @@ public class StockReportPanel extends BaseTablePanel { // OOP: inheritance
 
     /** Builds the report. It is read-only, so it has no buttons. */
     public StockReportPanel(EquipmentService equipmentService) {
-        super("Equipment Stock Report", "Stock levels by equipment. Search by equipment ID or name.", COLUMNS,
-                "items");
+        super("Equipment Stock Report", COLUMNS, "items");
         this.equipmentService = equipmentService;
         addSummaryCard(itemsCard);
         addSummaryCard(lowStockCard);

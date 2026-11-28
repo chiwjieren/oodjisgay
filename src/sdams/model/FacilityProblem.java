@@ -1,6 +1,7 @@
 package sdams.model;
 
 import java.time.LocalDate;
+import sdams.model.enums.Location;
 import sdams.model.enums.ProblemCategory;
 import sdams.model.enums.ProblemStatus;
 import sdams.util.Constants;
@@ -16,7 +17,7 @@ public class FacilityProblem extends BaseEntity { // OOP: inheritance
     private final String reportedBy; // OOP: association by ID - the instructor
     private ProblemCategory category;
     private String description;
-    private String location;
+    private Location location;
     private final LocalDate reportDate;
     private ProblemStatus status;
     private String assignedTo;
@@ -26,14 +27,14 @@ public class FacilityProblem extends BaseEntity { // OOP: inheritance
     // OOP: constructor overloading + this(...) - a new problem starts REPORTED, dated today
     /** Creates a new problem. */
     public FacilityProblem(String id, String reportedBy, ProblemCategory category,
-            String description, String location) {
+            String description, Location location) {
         this(id, reportedBy, category, description, location, LocalDate.now(),
                 ProblemStatus.REPORTED, "", "", LocalDate.now());
     }
 
     /** Creates a problem loaded from the file. */
     public FacilityProblem(String id, String reportedBy, ProblemCategory category,
-            String description, String location, LocalDate reportDate, ProblemStatus status,
+            String description, Location location, LocalDate reportDate, ProblemStatus status,
             String assignedTo, String remarks, LocalDate lastUpdated) {
         super(id);
         this.reportedBy = reportedBy;
@@ -60,7 +61,7 @@ public class FacilityProblem extends BaseEntity { // OOP: inheritance
     @Override
     public String toFileLine() {
         return String.join(Constants.DELIMITER, getId(), reportedBy, category.name(), description,
-                location, DateUtil.formatDate(reportDate), status.name(), assignedTo, remarks,
+                location.name(), DateUtil.formatDate(reportDate), status.name(), assignedTo, remarks,
                 DateUtil.formatDate(lastUpdated));
     }
 
@@ -69,7 +70,7 @@ public class FacilityProblem extends BaseEntity { // OOP: inheritance
         return getId().toLowerCase().contains(keyword)
                 || category.getDisplayName().toLowerCase().contains(keyword)
                 || description.toLowerCase().contains(keyword)
-                || location.toLowerCase().contains(keyword);
+                || location.getDisplayName().toLowerCase().contains(keyword);
     }
 
     /** Returns the instructor's user ID. */
@@ -98,12 +99,12 @@ public class FacilityProblem extends BaseEntity { // OOP: inheritance
     }
 
     /** Returns the location. */
-    public String getLocation() {
+    public Location getLocation() {
         return location;
     }
 
     /** Sets the location. */
-    public void setLocation(String location) {
+    public void setLocation(Location location) {
         this.location = location;
     }
 

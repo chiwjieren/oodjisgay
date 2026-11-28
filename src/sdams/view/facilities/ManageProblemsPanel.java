@@ -7,7 +7,6 @@ import sdams.exception.SdamsException;
 import sdams.model.FacilityProblem;
 import sdams.model.enums.ProblemStatus;
 import sdams.service.AppServices;
-import sdams.service.FacilityProblemService;
 import sdams.util.Constants;
 import sdams.util.DateUtil;
 import sdams.view.common.BaseTablePanel;
@@ -30,8 +29,7 @@ public class ManageProblemsPanel extends BaseTablePanel { // OOP: inheritance
 
     /** Builds the screen. */
     public ManageProblemsPanel(AppServices services) {
-        super("Facility Problems", "View, search and update problems reported by instructors.", COLUMNS,
-                "problems");
+        super("Facility Problems", COLUMNS, "problems");
         this.services = services;
         addButton(Theme.primaryButton("Update selected problem")).addActionListener(e -> updateProblem());
     }
@@ -44,8 +42,9 @@ public class ManageProblemsPanel extends BaseTablePanel { // OOP: inheritance
                 continue;
             }
             String[] row = {problem.getId(), services.getUserService().getName(problem.getReportedBy()),
-                problem.getCategory().getDisplayName(), problem.getLocation(),
-                DateUtil.formatDate(problem.getReportDate()), problem.getStatus().name(), problem.getAssignedTo()};
+                problem.getCategory().getDisplayName(), problem.getLocation().getDisplayName(),
+                DateUtil.formatDate(problem.getReportDate()), problem.getStatus().name(),
+                services.getUserService().getName(problem.getAssignedTo())};
             if (problem.matches(keyword) || rowContains(row, keyword)) {
                 rows.add(row);
             }
@@ -59,10 +58,8 @@ public class ManageProblemsPanel extends BaseTablePanel { // OOP: inheritance
             return;
         }
         try {
-            FacilityProblemService problemService = services.getFacilityProblemService();
-            FacilityProblem problem = problemService.findById(id);
-            String reporterName = services.getUserService().getName(problem.getReportedBy());
-            if (new ProblemUpdateDialog(this, problemService, problem, reporterName).open()) {
+            FacilityProblem problem = services.getFacilityProblemService().findById(id);
+            if (new ProblemUpdateDialog(this, services, problem).open()) {
                 refresh();
             }
         } catch (SdamsException e) {

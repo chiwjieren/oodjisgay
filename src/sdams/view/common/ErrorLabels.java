@@ -40,7 +40,7 @@ public class ErrorLabels {
     public void show(Component parent, ValidationException e) {
         JLabel label = labels.get(e.getFieldName());
         if (label != null) {
-            label.setText(e.getMessage());
+            UiHelper.setErrorText(label, e.getMessage());
         } else {
             UiHelper.showError(parent, e.getMessage());
         }

@@ -41,7 +41,7 @@ public class RateInstructorPanel extends BaseTablePanel { // OOP: inheritance
 
     /** Builds the rating form and the list of the student's ratings. */
     public RateInstructorPanel(AppServices services, String studentId) {
-        super("Rate Instructor", "Only classes you attended can be rated, once per class.", COLUMNS, "ratings");
+        super("Rate Instructor", COLUMNS, "ratings");
         this.services = services;
         this.studentId = studentId;
         addSidePanel(buildRatingForm());

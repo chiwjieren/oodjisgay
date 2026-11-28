@@ -35,7 +35,7 @@ public class BookClassesPanel extends BaseTablePanel { // OOP: inheritance
 
     /** Builds the screen for one student. */
     public BookClassesPanel(AppServices services, String studentId) {
-        super("Book Classes", "Select an open class and press Book.", COLUMNS, "classes");
+        super("Book Classes", COLUMNS, "classes");
         this.services = services;
         this.studentId = studentId;
         addButton(Theme.primaryButton("Book selected class")).addActionListener(e -> bookClass());
@@ -61,7 +61,7 @@ public class BookClassesPanel extends BaseTablePanel { // OOP: inheritance
 
     private String[] toRow(ClassSession classSession) throws SdamsException {
         int booked = services.getBookingService().countActiveBookings(classSession.getId());
-        return new String[] {classSession.getId(), classSession.getTitle(),
+        return new String[] {classSession.getId(), classSession.getTitle().getDisplayName(),
             classSession.getDiscipline().getDisplayName(),
             services.getUserService().getName(classSession.getInstructorId()),
             DateUtil.formatDate(classSession.getDate()), classSession.getTimeText(),

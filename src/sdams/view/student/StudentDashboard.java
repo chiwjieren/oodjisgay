@@ -5,7 +5,6 @@ import java.util.List;
 import sdams.exception.SdamsException;
 import sdams.model.Booking;
 import sdams.model.ClassSession;
-import sdams.model.enums.MenuItem;
 import sdams.service.AppServices;
 import sdams.util.DateUtil;
 import sdams.view.common.DashboardPanel;
@@ -31,9 +30,6 @@ public class StudentDashboard extends DashboardPanel { // OOP: inheritance
         super("Upcoming classes", COLUMNS);
         this.services = services;
         this.studentId = studentId;
-        addQuickAction(MenuItem.BOOK_CLASSES);
-        addQuickAction(MenuItem.PAYMENTS);
-        addQuickAction(MenuItem.RATE_INSTRUCTOR);
     }
 
     // The table lists active bookings whose class hasn't started yet
@@ -47,7 +43,7 @@ public class StudentDashboard extends DashboardPanel { // OOP: inheritance
                 continue; // class line missing or unreadable
             }
             if (booking.isBooked() && !classSession.isPast()) {
-                rows.add(new String[] {classSession.getTitle(),
+                rows.add(new String[] {classSession.getTitle().getDisplayName(),
                     services.getUserService().getName(classSession.getInstructorId()),
                     DateUtil.formatDate(classSession.getDate()), classSession.getTimeText(),
                     booking.getStatus().name()});

@@ -37,7 +37,7 @@ public class ProfilePanel extends JPanel implements Refreshable { // EXTRA: My P
         this.services = services;
         this.userId = user.getId();
         UiHelper.pagePadding(this);
-        add(UiHelper.heading("My Profile", "Available to every role."), BorderLayout.NORTH);
+        add(UiHelper.title("My Profile"), BorderLayout.NORTH);
 
         JPanel cards = new JPanel(new GridLayout(1, 2, Theme.GAP, 0));
         cards.setOpaque(false);

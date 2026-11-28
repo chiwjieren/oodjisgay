@@ -4,9 +4,9 @@ import java.awt.Component;
 import javax.swing.JComboBox;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
-import javax.swing.JTextField;
 import sdams.exception.SdamsException;
 import sdams.model.FacilityProblem;
+import sdams.model.enums.Location;
 import sdams.model.enums.ProblemCategory;
 import sdams.service.FacilityProblemService;
 import sdams.util.Constants;
@@ -25,7 +25,7 @@ public class ProblemReportDialog extends BaseFormDialog { // OOP: inheritance
     private final String instructorId;
     private final FacilityProblem existingProblem; // null when reporting a new one
     private final JComboBox<ProblemCategory> categoryBox = new JComboBox<>(ProblemCategory.values());
-    private final JTextField locationField = new JTextField();
+    private final JComboBox<Location> locationBox = new JComboBox<>(Location.values());
     private final JTextArea descriptionArea = new JTextArea(DESCRIPTION_ROWS, 0);
 
     /** existingProblem is null for a new report, or the problem to edit. */
@@ -40,13 +40,13 @@ public class ProblemReportDialog extends BaseFormDialog { // OOP: inheritance
     @Override
     protected void addFields() {
         addField(Constants.FIELD_CATEGORY, categoryBox);
-        addField(Constants.FIELD_LOCATION, locationField);
+        addField(Constants.FIELD_LOCATION, locationBox);
         descriptionArea.setLineWrap(true);
         descriptionArea.setWrapStyleWord(true);
         addField(Constants.FIELD_DESCRIPTION, new JScrollPane(descriptionArea));
         if (existingProblem != null) {
             categoryBox.setSelectedItem(existingProblem.getCategory());
-            locationField.setText(existingProblem.getLocation());
+            locationBox.setSelectedItem(existingProblem.getLocation());
             descriptionArea.setText(existingProblem.getDescription());
         }
     }
@@ -54,12 +54,13 @@ public class ProblemReportDialog extends BaseFormDialog { // OOP: inheritance
     @Override
     protected void onSave() throws SdamsException {
         ProblemCategory category = (ProblemCategory) categoryBox.getSelectedItem();
+        Location location = (Location) locationBox.getSelectedItem();
         String description = descriptionArea.getText(); // Validator turns line breaks into spaces
         if (existingProblem == null) {
-            problemService.reportProblem(instructorId, category, description, locationField.getText());
+            problemService.reportProblem(instructorId, category, description, location);
         } else {
             problemService.updateByInstructor(existingProblem.getId(), instructorId, category, description,
-                    locationField.getText());
+                    location);
         }
     }
 }

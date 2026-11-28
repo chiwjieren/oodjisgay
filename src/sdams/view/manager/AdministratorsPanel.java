@@ -19,8 +19,7 @@ public class AdministratorsPanel extends UserTablePanel { // OOP: inheritance
 
     /** Builds the screen. */
     public AdministratorsPanel(UserService userService) {
-        super("Administrators", "Create, view, search, update and delete administrators.",
-                COLUMNS, "administrators", "Add administrator", userService);
+        super("Administrators", COLUMNS, "administrators", "Add administrator", userService);
     }
 
     @Override

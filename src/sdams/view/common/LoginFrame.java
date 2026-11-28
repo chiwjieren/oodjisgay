@@ -1,5 +1,6 @@
 package sdams.view.common;
 
+import java.awt.BorderLayout;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import javax.swing.JButton;
@@ -59,18 +60,24 @@ public class LoginFrame extends JFrame {
     }
 
     private JPanel buildFormPanel() {
-        JPanel form = new JPanel(new GridLayout(0, 1, 0, Theme.SMALL_GAP));
-        form.add(UiHelper.title("Sign in"));
-        form.add(UiHelper.fieldLabel(Constants.FIELD_USERNAME));
-        form.add(usernameField);
-        form.add(UiHelper.fieldLabel(Constants.FIELD_PASSWORD));
-        form.add(passwordField);
+        JPanel fields = new JPanel(new GridLayout(0, 1, 0, Theme.SMALL_GAP));
+        fields.setOpaque(false);
+        fields.add(UiHelper.title("Sign in"));
+        fields.add(UiHelper.fieldLabel(Constants.FIELD_USERNAME));
+        fields.add(usernameField);
+        fields.add(UiHelper.fieldLabel(Constants.FIELD_PASSWORD));
+        fields.add(passwordField);
         showPasswordBox.setOpaque(false);
-        form.add(showPasswordBox);
-        form.add(errorLabel);
+        fields.add(showPasswordBox);
         JButton loginButton = Theme.primaryButton("Login");
-        form.add(loginButton);
-        form.add(UiHelper.subtitle("After login you will see only the menu for your role."));
+        // The error sits outside the grid, so a long message can wrap onto more lines
+        JPanel bottom = new JPanel(new BorderLayout(0, Theme.SMALL_GAP));
+        bottom.setOpaque(false);
+        bottom.add(errorLabel, BorderLayout.NORTH);
+        bottom.add(loginButton, BorderLayout.SOUTH);
+        JPanel form = new JPanel(new BorderLayout(0, Theme.SMALL_GAP));
+        form.add(fields, BorderLayout.CENTER);
+        form.add(bottom, BorderLayout.SOUTH);
 
         showPasswordBox.addActionListener(e -> togglePassword());
         loginButton.addActionListener(e -> login());
@@ -98,7 +105,7 @@ public class LoginFrame extends JFrame {
             new MainFrame(services).setVisible(true);
             dispose();
         } catch (SdamsException e) {
-            errorLabel.setText(e.getMessage());
+            UiHelper.setErrorText(errorLabel, e.getMessage());
         }
     }
 }
