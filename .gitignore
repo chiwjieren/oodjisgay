@@ -40,3 +40,6 @@ AGENTS.md
 !.settings/org.eclipse.jdt.core.prefs
 !.settings/org.eclipse.core.resources.prefs
 .metadata/
+
+# Python cache
+__pycache__/
