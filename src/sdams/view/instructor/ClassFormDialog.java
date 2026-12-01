@@ -7,6 +7,7 @@ import javax.swing.JComboBox;
 import javax.swing.JTextField;
 import sdams.exception.SdamsException;
 import sdams.model.ClassSession;
+import sdams.model.Instructor;
 import sdams.model.enums.ClassTitle;
 import sdams.model.enums.Discipline;
 import sdams.model.enums.Room;
@@ -14,6 +15,7 @@ import sdams.service.AppServices;
 import sdams.util.Constants;
 import sdams.util.DateUtil;
 import sdams.util.MoneyUtil;
+import sdams.util.Session;
 import sdams.view.common.BaseFormDialog;
 import sdams.view.common.DateTimeSpinner;
 
@@ -31,7 +33,8 @@ public class ClassFormDialog extends BaseFormDialog { // OOP: inheritance
     private final AppServices services;
     private final String instructorId;
     private final ClassSession existingClass; // null when adding
-    private final JComboBox<Discipline> disciplineBox = new JComboBox<>(Discipline.values());
+    private final int bookedSeats; // students booked on the class being edited (0 when adding)
+    private final JComboBox<Discipline> disciplineBox = new JComboBox<>(); // holds one discipline only
     private final JComboBox<ClassTitle> titleBox = new JComboBox<>();
     private final DateTimeSpinner dateSpinner = new DateTimeSpinner(DateTimeSpinner.DATE);
     private final JComboBox<Room> roomBox = new JComboBox<>(Room.values());
@@ -40,13 +43,14 @@ public class ClassFormDialog extends BaseFormDialog { // OOP: inheritance
     private final JTextField capacityField = new JTextField();
     private final JTextField feeField = new JTextField();
 
-    /** existingClass is null for Add, or the class to edit. */
+    /** existingClass is null for Add, or the class to edit with its number of booked students. */
     public ClassFormDialog(Component parent, AppServices services, String instructorId,
-            ClassSession existingClass) {
+            ClassSession existingClass, int bookedSeats) {
         super(parent, existingClass == null ? "Add Class" : "Edit Class");
         this.services = services;
         this.instructorId = instructorId;
         this.existingClass = existingClass;
+        this.bookedSeats = bookedSeats;
     }
 
     @Override
@@ -59,18 +63,36 @@ public class ClassFormDialog extends BaseFormDialog { // OOP: inheritance
         addField(Constants.FIELD_END_TIME, endSpinner);
         addField(Constants.FIELD_CAPACITY, capacityField);
         addField(Constants.FIELD_FEE, feeField);
-        disciplineBox.addActionListener(e -> fillTitles());
+        disciplineBox.addItem(getDiscipline());
+        disciplineBox.setEnabled(false);
+        fillTitles();
         if (existingClass == null) {
             dateSpinner.setLocalDate(LocalDate.now().plusDays(1));
             startSpinner.setLocalTime(DEFAULT_START);
             endSpinner.setLocalTime(DEFAULT_END);
-            fillTitles();
         } else {
             loadClass(existingClass);
         }
+        // Booked students planned around this time, so it can't move under them
+        boolean timeLocked = bookedSeats > 0;
+        dateSpinner.setEnabled(!timeLocked);
+        startSpinner.setEnabled(!timeLocked);
+        endSpinner.setEnabled(!timeLocked);
     }
 
-    // Shows only the titles of the chosen discipline
+    // An instructor only teaches their own discipline; an existing class keeps its own
+    private Discipline getDiscipline() {
+        if (existingClass != null) {
+            return existingClass.getDiscipline();
+        }
+        // OOP: instanceof + downcast - only an Instructor has a discipline
+        if (Session.getCurrentUser() instanceof Instructor instructor) {
+            return instructor.getDiscipline();
+        }
+        return Discipline.OTHER;
+    }
+
+    // Shows only the titles of the class's discipline
     private void fillTitles() {
         titleBox.removeAllItems();
         for (ClassTitle title : ClassTitle.forDiscipline((Discipline) disciplineBox.getSelectedItem())) {
@@ -79,7 +101,6 @@ public class ClassFormDialog extends BaseFormDialog { // OOP: inheritance
     }
 
     private void loadClass(ClassSession classSession) {
-        disciplineBox.setSelectedItem(classSession.getDiscipline()); // also refills the titles
         titleBox.setSelectedItem(classSession.getTitle());
         dateSpinner.setLocalDate(classSession.getDate());
         startSpinner.setLocalTime(classSession.getStartTime());
@@ -104,7 +125,6 @@ public class ClassFormDialog extends BaseFormDialog { // OOP: inheritance
                     capacityField.getText(), feeField.getText());
         } else {
             // The class service doesn't read bookings, so we tell it how many seats are taken
-            int bookedSeats = services.getBookingService().countActiveBookings(existingClass.getId());
             services.getClassService().updateClass(existingClass.getId(), instructorId, title, discipline,
                     date, start, end, room, capacityField.getText(), feeField.getText(), bookedSeats);
         }

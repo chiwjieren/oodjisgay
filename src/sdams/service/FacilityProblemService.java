@@ -53,7 +53,7 @@ public class FacilityProblemService extends BaseService<FacilityProblem> { // OO
     /** Instructor: changes their own problem while it is still REPORTED. */
     public void updateByInstructor(String problemId, String instructorId, ProblemCategory category,
             String description, Location location) throws SdamsException {
-        FacilityProblem problem = findEditable(problemId, instructorId);
+        FacilityProblem problem = findEditableProblem(problemId, instructorId);
         Validator.requireSelected(Constants.FIELD_CATEGORY, category);
         Validator.requireSelected(Constants.FIELD_LOCATION, location);
         problem.setLocation(location);
@@ -65,7 +65,7 @@ public class FacilityProblemService extends BaseService<FacilityProblem> { // OO
 
     /** Instructor: deletes their own problem while it is still REPORTED. */
     public void deleteByInstructor(String problemId, String instructorId) throws SdamsException {
-        findEditable(problemId, instructorId);
+        findEditableProblem(problemId, instructorId);
         delete(problemId);
     }
 
@@ -97,8 +97,8 @@ public class FacilityProblemService extends BaseService<FacilityProblem> { // OO
         return results;
     }
 
-    // Once the officer starts work, the instructor can't change or delete it
-    private FacilityProblem findEditable(String problemId, String instructorId) throws SdamsException {
+    /** Returns the problem if this instructor reported it and it is still REPORTED. */
+    public FacilityProblem findEditableProblem(String problemId, String instructorId) throws SdamsException {
         FacilityProblem problem = findById(problemId);
         if (!problem.getReportedBy().equals(instructorId)) {
             throw new BusinessRuleException(Constants.MSG_NOT_YOUR_RECORD);

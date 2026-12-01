@@ -90,8 +90,8 @@ public class BookingService extends BaseService<Booking> { // OOP: inheritance
     /** Books a class for a student. The class becomes FULL when the last seat is taken. */
     public Booking bookClass(String studentId, String classId) throws SdamsException {
         ClassSession classSession = classService.findById(classId);
-        checkCanBook(classSession);
         checkNotAlreadyBooked(studentId, classId);
+        checkCanBook(classSession);
         checkNoClash(studentId, classSession, null);
         Booking booking = new Booking(nextId(), studentId, classId);
         add(booking);
@@ -101,10 +101,9 @@ public class BookingService extends BaseService<Booking> { // OOP: inheritance
 
     /** Moves a booking to another class of the same discipline. The booking ID and payment stay. */
     public void reschedule(String bookingId, String studentId, String newClassId) throws SdamsException {
-        Booking booking = findOwnActiveBooking(bookingId, studentId);
+        Booking booking = findChangeableBooking(bookingId, studentId);
         ClassSession oldClass = classService.findById(booking.getClassId());
         ClassSession newClass = classService.findById(newClassId);
-        checkNotStarted(oldClass);
         if (oldClass.getId().equals(newClassId)) {
             throw new BusinessRuleException(Constants.MSG_SAME_CLASS);
         }
@@ -123,8 +122,7 @@ public class BookingService extends BaseService<Booking> { // OOP: inheritance
 
     /** Cancels a student's booking and refunds its payment, if it was paid. */
     public void cancelBooking(String bookingId, String studentId) throws SdamsException {
-        Booking booking = findOwnActiveBooking(bookingId, studentId);
-        checkNotStarted(classService.findById(booking.getClassId()));
+        Booking booking = findChangeableBooking(bookingId, studentId);
         booking.setStatus(BookingStatus.CANCELLED);
         update(booking);
         paymentService.refundForBooking(bookingId);
@@ -146,6 +144,26 @@ public class BookingService extends BaseService<Booking> { // OOP: inheritance
         classService.markCancelled(classId);
     }
 
+    /** Cancels a student's bookings for classes that haven't started, and refunds paid ones. */
+    public void cancelUpcomingBookings(String studentId) throws SdamsException {
+        List<Booking> bookings = getAll();
+        List<String> changedClassIds = new ArrayList<>();
+        for (Booking booking : bookings) {
+            ClassSession classSession = classService.findOrNull(booking.getClassId());
+            boolean upcoming = classSession != null && !classSession.isPast();
+            if (booking.getStudentId().equals(studentId) && booking.isBooked() && upcoming) {
+                booking.setStatus(BookingStatus.CANCELLED);
+                paymentService.refundForBooking(booking.getId());
+                changedClassIds.add(booking.getClassId());
+            }
+        }
+        saveAll(bookings);
+        // A full class gets a free seat again
+        for (String classId : changedClassIds) {
+            classService.updateSeatStatus(classId, countActiveBookings(classId));
+        }
+    }
+
     /** Student: pays the class fee for one of their active bookings. */
     public void payBooking(String bookingId, String studentId, PaymentMethod method) throws SdamsException {
         Booking booking = findOwnActiveBooking(bookingId, studentId);
@@ -162,6 +180,13 @@ public class BookingService extends BaseService<Booking> { // OOP: inheritance
         if (!booking.isBooked()) {
             throw new BusinessRuleException(Constants.MSG_BOOKING_CANCELLED);
         }
+        return booking;
+    }
+
+    /** Returns the booking if it is the student's, still BOOKED, and its class hasn't started. */
+    public Booking findChangeableBooking(String bookingId, String studentId) throws SdamsException {
+        Booking booking = findOwnActiveBooking(bookingId, studentId);
+        checkNotStarted(classService.findById(booking.getClassId()));
         return booking;
     }
 

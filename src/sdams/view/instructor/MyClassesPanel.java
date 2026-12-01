@@ -34,7 +34,7 @@ public class MyClassesPanel extends BaseTablePanel { // OOP: inheritance
         this.services = services;
         this.instructorId = instructorId;
         addButton(Theme.primaryButton("Add class")).addActionListener(e -> addClass());
-        addButton(Theme.plainButton(Constants.BUTTON_EDIT_SELECTED)).addActionListener(e -> editClass());
+        addButton(Theme.plainButton(Constants.BUTTON_EDIT)).addActionListener(e -> editClass());
         addButton(Theme.dangerButton("Cancel class")).addActionListener(e -> cancelClass());
     }
 
@@ -54,7 +54,7 @@ public class MyClassesPanel extends BaseTablePanel { // OOP: inheritance
     }
 
     private void addClass() {
-        if (new ClassFormDialog(this, services, instructorId, null).open()) {
+        if (new ClassFormDialog(this, services, instructorId, null, 0).open()) {
             refresh();
         }
     }
@@ -67,7 +67,8 @@ public class MyClassesPanel extends BaseTablePanel { // OOP: inheritance
         try {
             // Refuses straight away if the class is cancelled or completed
             ClassSession classSession = services.getClassService().findChangeableClass(id, instructorId);
-            if (new ClassFormDialog(this, services, instructorId, classSession).open()) {
+            int bookedSeats = services.getBookingService().countActiveBookings(id);
+            if (new ClassFormDialog(this, services, instructorId, classSession, bookedSeats).open()) {
                 refresh();
             }
         } catch (SdamsException e) {

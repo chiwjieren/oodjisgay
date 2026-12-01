@@ -1,6 +1,8 @@
 import java.time.LocalDate;
 import sdams.exception.SdamsException;
 import sdams.model.ClassSession;
+import sdams.model.User;
+import sdams.model.enums.Role;
 import sdams.model.enums.ClassTitle;
 import sdams.model.enums.Discipline;
 import sdams.model.enums.Room;
@@ -9,7 +11,7 @@ import sdams.util.Constants;
 import sdams.util.DateUtil;
 
 /**
- * Dev tool: checks the class form rules (drop-downs, clashes, locked classes). Run by RuleChecks.
+ * Dev tool: checks the class rules (drop-downs, clashes, locked classes) and instructor changes. Run by RuleChecks.
  *
  * @author Player J
  */
@@ -41,6 +43,34 @@ public class ClassRuleChecks {
             found = found || classSession.getId().equals("CL008");
         }
         log.check("Attendance date picker: yesterday lists CL008", found);
+        checkBookedClassTimeLocked();
+        checkInstructorDisciplineLocked();
+    }
+
+    // CL004 (in 3 days) has one booking, so it can't move to another day
+    private void checkBookedClassTimeLocked() {
+        String name = "Move a booked class (CL004) to another day";
+        try {
+            services.getClassService().updateClass("CL004", "U004", ClassTitle.KARATE_KATA, Discipline.KARATE,
+                    DateUtil.formatDate(LocalDate.now().plusDays(4)), "18:00", "19:30", Room.DOJO_1, "10",
+                    "50.00", 1);
+            log.failNoError(name);
+        } catch (SdamsException e) {
+            log.checkMessage(name, Constants.MSG_TIME_LOCKED, e);
+        }
+    }
+
+    // U004 (Karate) still teaches CL004, so the admin can't switch them to Judo
+    private void checkInstructorDisciplineLocked() throws SdamsException {
+        String name = "Change discipline of an instructor with classes (U004)";
+        User kenji = services.getUserService().findById("U004");
+        try {
+            services.getUserService().updateUser("U004", Role.INSTRUCTOR, kenji.getFullName(), kenji.getEmail(),
+                    kenji.getPhone(), kenji.getStatus(), Discipline.JUDO.name());
+            log.failNoError(name);
+        } catch (SdamsException e) {
+            log.checkMessage(name, Constants.MSG_INSTRUCTOR_HAS_CLASSES, e);
+        }
     }
 
     private void expectAddRefused(String name, String instructorId, ClassTitle title, Discipline discipline,

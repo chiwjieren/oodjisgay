@@ -2,6 +2,7 @@ package sdams.view.common;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.Window;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -11,6 +12,8 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
+import javax.swing.plaf.basic.BasicHTML;
+import javax.swing.text.View;
 
 /**
  * Small building blocks every screen uses: labels, cards and message boxes.
@@ -72,13 +75,24 @@ public final class UiHelper {
     /** Puts a message in an error label, wrapped to the label's width so long messages aren't cut off. */
     public static void setErrorText(JLabel label, String message) {
         String safe = message.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
-        int width = Math.max(label.getWidth() - Theme.SMALL_GAP, Theme.MIN_ERROR_WIDTH);
-        label.setText("<html><div style='width:" + width + "px'>" + safe + "</div></html>");
+        int width = Math.max(label.getWidth(), Theme.MIN_ERROR_WIDTH);
+        label.setPreferredSize(null);
+        label.setText("<html>" + safe + "</html>");
+        // Keep the current width (so the window can't grow wider) and ask the HTML view how tall the wrapped text is
+        View view = (View) label.getClientProperty(BasicHTML.propertyKey);
+        view.setSize(width, 0);
+        label.setPreferredSize(new Dimension(width, (int) Math.ceil(view.getPreferredSpan(View.Y_AXIS))));
         // A dialog is sized to its contents, so it has to grow to show the extra lines
         Window window = SwingUtilities.getWindowAncestor(label);
         if (window instanceof JDialog) {
             window.pack();
         }
+    }
+
+    /** Empties an error label and lets it go back to one line high. */
+    public static void clearErrorText(JLabel label) {
+        label.setPreferredSize(null);
+        label.setText(" ");
     }
 
     /** Label on top, field in the middle, error underneath. */

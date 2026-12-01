@@ -32,7 +32,7 @@ public class MyBookingsPanel extends BaseTablePanel { // OOP: inheritance
         super("My Bookings", COLUMNS, "bookings");
         this.services = services;
         this.studentId = studentId;
-        addButton(Theme.primaryButton("Reschedule selected")).addActionListener(e -> reschedule());
+        addButton(Theme.primaryButton("Reschedule")).addActionListener(e -> reschedule());
         addButton(Theme.dangerButton("Cancel booking")).addActionListener(e -> cancelBooking());
     }
 
@@ -69,12 +69,8 @@ public class MyBookingsPanel extends BaseTablePanel { // OOP: inheritance
         }
         try {
             // Check first, so the student doesn't pick a new class for a booking that can't move
-            Booking booking = services.getBookingService().findOwnActiveBooking(bookingId, studentId);
+            Booking booking = services.getBookingService().findChangeableBooking(bookingId, studentId);
             ClassSession current = services.getClassService().findById(booking.getClassId());
-            if (current.isPast()) {
-                UiHelper.showError(this, Constants.MSG_CLASS_STARTED);
-                return;
-            }
             if (new RescheduleDialog(this, services, booking, current).open()) {
                 refresh();
             }
@@ -86,10 +82,15 @@ public class MyBookingsPanel extends BaseTablePanel { // OOP: inheritance
     // A paid booking is refunded (see BookingService.cancelBooking)
     private void cancelBooking() {
         String bookingId = getSelectedId();
-        if (bookingId == null || !UiHelper.confirm(this, Constants.MSG_CONFIRM_CANCEL_BOOKING)) {
+        if (bookingId == null) {
             return;
         }
         try {
+            // Say why first, instead of asking to cancel a booking that can't be cancelled
+            services.getBookingService().findChangeableBooking(bookingId, studentId);
+            if (!UiHelper.confirm(this, Constants.MSG_CONFIRM_CANCEL_BOOKING)) {
+                return;
+            }
             services.getBookingService().cancelBooking(bookingId, studentId);
             refresh();
         } catch (SdamsException e) {

@@ -9,6 +9,7 @@ import sdams.model.RevenueRow;
 import sdams.model.User;
 import sdams.model.enums.AttendanceStatus;
 import sdams.model.enums.BookingStatus;
+import sdams.model.enums.ClassStatus;
 import sdams.model.enums.ClassTitle;
 import sdams.model.enums.Discipline;
 import sdams.model.enums.Location;
@@ -195,7 +196,15 @@ public class WorkflowChecks {
 
     private void checkDeleteAndCancel() throws SdamsException {
         System.out.println("-- Delete and cancel --");
+        // U009 has a paid booking (BK008) on the full class CL005 and a past booking (BK002) on CL001
         services.getUserService().deactivateUser("U009");
+        log.check("Deleted student: upcoming booking BK008 cancelled and payment PY007 refunded",
+                services.getBookingService().findById("BK008").getStatus() == BookingStatus.CANCELLED
+                && services.getPaymentService().findById("PY007").getStatus() == PaymentStatus.REFUNDED);
+        log.check("Deleted student: full class CL005 is open again",
+                services.getClassService().findById("CL005").getStatus() == ClassStatus.OPEN);
+        log.check("Deleted student: past booking BK002 kept",
+                services.getBookingService().findById("BK002").getStatus() == BookingStatus.BOOKED);
         try {
             services.getAuthService().login("meiling", "student123");
             log.failNoError("Deleted user logs in");

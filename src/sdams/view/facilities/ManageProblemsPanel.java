@@ -31,7 +31,7 @@ public class ManageProblemsPanel extends BaseTablePanel { // OOP: inheritance
     public ManageProblemsPanel(AppServices services) {
         super("Facility Problems", COLUMNS, "problems");
         this.services = services;
-        addButton(Theme.primaryButton("Update selected problem")).addActionListener(e -> updateProblem());
+        addButton(Theme.primaryButton("Update")).addActionListener(e -> updateProblem());
     }
 
     @Override

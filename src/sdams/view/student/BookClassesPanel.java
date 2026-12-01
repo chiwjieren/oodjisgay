@@ -38,7 +38,7 @@ public class BookClassesPanel extends BaseTablePanel { // OOP: inheritance
         super("Book Classes", COLUMNS, "classes");
         this.services = services;
         this.studentId = studentId;
-        addButton(Theme.primaryButton("Book selected class")).addActionListener(e -> bookClass());
+        addButton(Theme.primaryButton("Book class")).addActionListener(e -> bookClass());
     }
 
     // Full classes are listed too, so the student sees why they can't book them

@@ -20,6 +20,10 @@ Thumbs.db
 SDAMS-Planning-Pack.pdf
 docs/plan/
 
+# Docs and diagrams (local only, not pushed)
+docs/
+tools/diagrams/
+
 # Generated / local-only files
 ~$*.docx
 exports/

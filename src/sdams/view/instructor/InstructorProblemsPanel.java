@@ -34,8 +34,8 @@ public class InstructorProblemsPanel extends BaseTablePanel { // OOP: inheritanc
         this.problemService = problemService;
         this.instructorId = instructorId;
         addButton(Theme.primaryButton("Report problem")).addActionListener(e -> reportProblem());
-        addButton(Theme.plainButton(Constants.BUTTON_EDIT_SELECTED)).addActionListener(e -> editProblem());
-        addButton(Theme.dangerButton(Constants.BUTTON_DELETE_SELECTED)).addActionListener(e -> deleteProblem());
+        addButton(Theme.plainButton(Constants.BUTTON_EDIT)).addActionListener(e -> editProblem());
+        addButton(Theme.dangerButton(Constants.BUTTON_DELETE)).addActionListener(e -> deleteProblem());
     }
 
     @Override
@@ -63,12 +63,8 @@ public class InstructorProblemsPanel extends BaseTablePanel { // OOP: inheritanc
             return;
         }
         try {
-            FacilityProblem problem = problemService.findById(id);
             // Check before opening, so the instructor doesn't type changes that can't be saved
-            if (!problem.isEditableByInstructor()) {
-                UiHelper.showError(this, Constants.MSG_PROBLEM_LOCKED);
-                return;
-            }
+            FacilityProblem problem = problemService.findEditableProblem(id, instructorId);
             if (new ProblemReportDialog(this, problemService, instructorId, problem).open()) {
                 refresh();
             }
@@ -79,10 +75,14 @@ public class InstructorProblemsPanel extends BaseTablePanel { // OOP: inheritanc
 
     private void deleteProblem() {
         String id = getSelectedId();
-        if (id == null || !UiHelper.confirm(this, Constants.MSG_CONFIRM_DELETE)) {
+        if (id == null) {
             return;
         }
         try {
+            problemService.findEditableProblem(id, instructorId); // say why first, before asking
+            if (!UiHelper.confirm(this, Constants.MSG_CONFIRM_DELETE)) {
+                return;
+            }
             problemService.deleteByInstructor(id, instructorId);
             refresh();
         } catch (SdamsException e) {

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import sdams.exception.SdamsException;
 import sdams.model.User;
+import sdams.model.enums.Role;
 import sdams.service.UserService;
 import sdams.util.Constants;
 
@@ -23,8 +24,8 @@ public abstract class UserTablePanel extends BaseTablePanel { // OOP: inheritanc
         super(title, columnNames, itemName);
         this.userService = userService;
         addButton(Theme.primaryButton(addButtonText)).addActionListener(e -> addUser());
-        addButton(Theme.plainButton(Constants.BUTTON_EDIT_SELECTED)).addActionListener(e -> editUser());
-        addButton(Theme.dangerButton(Constants.BUTTON_DELETE_SELECTED)).addActionListener(e -> deleteUser());
+        addButton(Theme.plainButton(Constants.BUTTON_EDIT)).addActionListener(e -> editUser());
+        addButton(Theme.dangerButton(Constants.BUTTON_DELETE)).addActionListener(e -> deleteUser());
     }
 
     /** Returns the users this screen shows, after its own filters. */
@@ -75,10 +76,18 @@ public abstract class UserTablePanel extends BaseTablePanel { // OOP: inheritanc
     // Soft delete: the account becomes INACTIVE, so bookings and payments keep their owner
     private void deleteUser() {
         String id = getSelectedId();
-        if (id == null || !UiHelper.confirm(this, Constants.MSG_CONFIRM_DEACTIVATE)) {
+        if (id == null) {
             return;
         }
         try {
+            User user = userService.findDeactivatableUser(id); // say why first, before asking
+            String question = Constants.MSG_CONFIRM_DEACTIVATE;
+            if (user.getRole() == Role.STUDENT) {
+                question = Constants.MSG_CONFIRM_DEACTIVATE_STUDENT;
+            }
+            if (!UiHelper.confirm(this, question)) {
+                return;
+            }
             userService.deactivateUser(id);
             refresh();
         } catch (SdamsException e) {

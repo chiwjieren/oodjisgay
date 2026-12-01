@@ -24,10 +24,10 @@ public class AppServices {
     /** Creates all services with one shared FileHandler. */
     public AppServices(FileHandler fileHandler) {
         classService = new ClassService(fileHandler);
-        userService = new UserService(fileHandler, classService);
-        authService = new AuthService(userService);
         paymentService = new PaymentService(fileHandler);
         bookingService = new BookingService(fileHandler, classService, paymentService);
+        userService = new UserService(fileHandler, classService, bookingService);
+        authService = new AuthService(userService);
         attendanceService = new AttendanceService(fileHandler, userService, classService);
         ratingService = new RatingService(fileHandler, classService, attendanceService);
         equipmentService = new EquipmentService(fileHandler);

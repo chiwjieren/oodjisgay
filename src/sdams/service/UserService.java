@@ -23,12 +23,15 @@ import sdams.util.Validator;
  */
 public class UserService extends BaseService<User> { // OOP: inheritance
 
-    private final ClassService classService; // OOP: association - to check an instructor's classes
+    // OOP: association - to check an instructor's classes and cancel a student's bookings
+    private final ClassService classService;
+    private final BookingService bookingService;
 
     /** Uses users.txt and the U prefix. */
-    public UserService(FileHandler fileHandler, ClassService classService) {
+    public UserService(FileHandler fileHandler, ClassService classService, BookingService bookingService) {
         super(fileHandler, Constants.USERS_FILE, Constants.USER_PREFIX);
         this.classService = classService;
+        this.bookingService = bookingService;
     }
 
     @Override
@@ -62,7 +65,8 @@ public class UserService extends BaseService<User> { // OOP: inheritance
         String cleanEmail = Validator.requireEmail(Constants.FIELD_EMAIL, email);
         String cleanPhone = Validator.requirePhone(Constants.FIELD_PHONE, phone);
         checkRoleFields(role, status, extra);
-        if (role != Role.INSTRUCTOR || status != UserStatus.ACTIVE) {
+        // An instructor keeps their role, status and discipline while they have classes to teach
+        if (role != Role.INSTRUCTOR || status != UserStatus.ACTIVE || !extra.equals(oldUser.getExtra())) {
             checkNoUpcomingClasses(oldUser);
         }
         // Rebuild through the factory, so a staff member can also change role
@@ -89,13 +93,22 @@ public class UserService extends BaseService<User> { // OOP: inheritance
         update(user);
     }
 
-    /** Soft delete: the user can't log in, but their history stays. */
-    public void deactivateUser(String id) throws SdamsException {
+    /** Returns the user if the account can be deactivated: still active, and no upcoming classes to teach. */
+    public User findDeactivatableUser(String id) throws SdamsException {
         User user = findById(id);
         if (!user.isActive()) {
             throw new BusinessRuleException(Constants.MSG_ALREADY_INACTIVE);
         }
         checkNoUpcomingClasses(user);
+        return user;
+    }
+
+    /** Soft delete: sets the account to INACTIVE so its history stays. A student's upcoming bookings are cancelled. */
+    public void deactivateUser(String id) throws SdamsException {
+        User user = findDeactivatableUser(id);
+        if (user.getRole() == Role.STUDENT) {
+            bookingService.cancelUpcomingBookings(id); // frees the seats for other students
+        }
         user.setStatus(UserStatus.INACTIVE);
         update(user);
     }

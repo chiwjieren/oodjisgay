@@ -82,6 +82,10 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
         if (bookedSeats > 0 && newClass.getDiscipline() != oldClass.getDiscipline()) {
             throw new ValidationException(Constants.FIELD_DISCIPLINE, Constants.MSG_DISCIPLINE_LOCKED);
         }
+        // Moving a booked class could put its students in two classes at once
+        if (bookedSeats > 0 && !sameTime(oldClass, newClass)) {
+            throw new ValidationException(Constants.FIELD_DATE, Constants.MSG_TIME_LOCKED);
+        }
         checkNoClash(newClass);
         newClass.setStatus(seatStatus(newClass.getCapacity(), bookedSeats));
         update(newClass);
@@ -228,6 +232,11 @@ public class ClassService extends BaseService<ClassSession> { // OOP: inheritanc
         if (classSession.getStatus() == ClassStatus.COMPLETED) {
             throw new BusinessRuleException(Constants.MSG_CLASS_COMPLETED);
         }
+    }
+
+    private boolean sameTime(ClassSession first, ClassSession second) {
+        return first.getDate().equals(second.getDate()) && first.getStartTime().equals(second.getStartTime())
+                && first.getEndTime().equals(second.getEndTime());
     }
 
     private ClassStatus seatStatus(int capacity, int bookedSeats) {

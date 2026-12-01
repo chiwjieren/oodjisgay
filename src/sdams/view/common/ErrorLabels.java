@@ -32,7 +32,7 @@ public class ErrorLabels {
     /** Empties every error label. */
     public void clear() {
         for (JLabel label : labels.values()) {
-            label.setText(" ");
+            UiHelper.clearErrorText(label);
         }
     }
 

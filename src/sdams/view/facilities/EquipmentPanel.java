@@ -33,8 +33,8 @@ public class EquipmentPanel extends BaseTablePanel { // OOP: inheritance
         super("Equipment Inventory", COLUMNS, "items");
         this.equipmentService = equipmentService;
         addButton(Theme.primaryButton("Add equipment")).addActionListener(e -> addItem());
-        addButton(Theme.plainButton(Constants.BUTTON_EDIT_SELECTED)).addActionListener(e -> editItem());
-        addButton(Theme.dangerButton(Constants.BUTTON_DELETE_SELECTED)).addActionListener(e -> deleteItem());
+        addButton(Theme.plainButton(Constants.BUTTON_EDIT)).addActionListener(e -> editItem());
+        addButton(Theme.dangerButton(Constants.BUTTON_DELETE)).addActionListener(e -> deleteItem());
     }
 
     @Override
