@@ -132,3 +132,60 @@ Beyond the features the assignment asks for:
 - One payment per booking. Cancelling a paid booking refunds it.
 - An instructor can change or delete a facility problem only while it is still Reported.
 - Dates are `dd/MM/yyyy`, times are 24-hour `HH:mm`, money is shown in RM.
+
+## Workflows
+
+The activity diagrams for these are in `docs/diagrams/` (`login-workflow.png`,
+`class-workflow.png`, `facility-workflow.png`).
+
+**Login** (`LoginFrame.login` → `AuthService.login`)
+1. Empty username or password: "Enter your username and password."
+2. Username already locked after 3 failures: "Account locked after 3 failed attempts."
+3. Wrong username or password: the failure is counted. The 3rd one locks the username,
+   otherwise "Invalid username or password."
+4. Inactive account: "This account is inactive. Contact an administrator."
+5. Otherwise `Session.start(user)` runs, `MainFrame` opens, and the sidebar is built from
+   `user.getMenuItems()`, so each role sees only its own menu and dashboard.
+
+**Class** (Instructor → Student → Attendance Officer)
+1. The instructor adds a class. It is checked for bad fields and instructor or room
+   clashes, then saved as OPEN.
+2. A student books it. The booking is refused if the class is full, cancelled, started,
+   already booked by them, or clashes with another of their classes. The last seat makes the class FULL.
+3. The student pays for the booking and the payment is saved as PAID.
+4. If the instructor cancels the class, its bookings are cancelled and the payments refunded.
+5. Otherwise, once the class time passes it is marked COMPLETED, the attendance officer
+   marks each student Present, Absent or Late, and a Present or Late student can rate the
+   instructor once.
+
+**Facility problem** (Instructor → Facilities Officer)
+1. The instructor reports a problem (category, location, description). It is saved as REPORTED.
+2. While it is REPORTED the instructor can still edit or delete it.
+3. A facilities officer assigns an officer, adds remarks and sets it IN_PROGRESS
+   (from then on the instructor can't change it), then RESOLVED. The status only moves forward.
+
+## OOP concepts
+
+Every use below is tagged in the code with a `// OOP:` comment.
+
+| # | Concept | Where in the code | Why it fits |
+|---|---|---|---|
+| 1 | Classes and objects | Every class in `model/`; `Main` creates `FileHandler` and the services (`AppServices`) | Each real thing (student, class, booking) is an object |
+| 2 | Encapsulation | Private fields with validating setters, e.g. `Rating.setScore(int)` rejects anything outside 1-5 | Bad data can't get into an object |
+| 3 | Constructors, overloading, `this(...)` | Each entity has a "new record" constructor that calls the "loaded from file" one with `this(...)`, e.g. `ClassSession` (new classes start OPEN). `FileHandler()` and `FileHandler(String dataFolder)` | New and loaded records need different inputs |
+| 4 | Inheritance and `super` | `User` → `Manager`, `Administrator`, `Instructor`, `Student`, `FacilitiesOfficer`, `AttendanceOfficer`; `BaseEntity` → every entity; `BaseService` → every service; `BaseTablePanel` / `BaseFormDialog` → screens; `SdamsException` → 4 exceptions. `User`'s constructor calls `super(id)` | Shared code is written once |
+| 5 | Polymorphism (overriding) | `getRole()`, `getMenuItems()`, `getExtra()` in each role; `toFileLine()`, `matches()`; `parseLine()` in each service; `onSave()` in each dialog | One call, different behaviour per subclass. `MainFrame` builds any role's menu with `user.getMenuItems()` |
+| 6 | Polymorphism (overloading) | `ReportService.getRevenue(int year)` / `getRevenue(int year, int month)`; `Validator.requireWholeNumber(field, value)` / `(field, value, min, max)`; `ClassService.getClassesForAttendance()` / `(LocalDate date)` | The same idea with different inputs |
+| 7 | Abstract classes | `BaseEntity`, `User` (abstract `getRole()`, `getMenuItems()`), `BaseService<T>` (abstract `parseLine()`), `BaseTablePanel`, `BaseFormDialog`, `UserTablePanel`, `UserFormDialog`, `SdamsException` | They can't exist alone and force subclasses to fill the gaps |
+| 8 | Interfaces | `FileRecord.toFileLine()`, `Searchable.matches()`, `Reportable.toReportRow()`, `Refreshable.refresh()`. `CsvExporter.export` takes any `Reportable` (`AttendanceSummary`, `RevenueRow`) | A contract shared by unrelated classes |
+| 9 | `static` | `Validator`, `IdGenerator.nextId`, `Session.getCurrentUser`, `DateUtil`, `PasswordHasher.hash`, `UserFactory.fromFileLine`, `Constants` | Belongs to the class, not to an object |
+| 10 | `final` | `Constants` fields, `BaseEntity.id`, `final class Validator`, `BaseService.getAll()` (the template method can't be overridden) | Can't be changed or overridden by mistake |
+| 11 | Access modifiers | `private` fields everywhere; `protected` constructors and helpers in `BaseService` (`add`, `update`, `delete`, `saveAll`); `public` methods for the screens | Only expose what others need |
+| 12 | Composition, aggregation, association | `MainFrame` has a `HeaderBar`, `Sidebar` and content area; every service has a `FileHandler`; `BookingService` uses `ClassService` and `PaymentService`; `Booking` holds `studentId` and `classId` (association by ID) | Objects are built from parts, not only by inheritance |
+| 13 | Exceptions and custom exceptions | `SdamsException` → `ValidationException`, `RecordNotFoundException`, `FileFormatException`, `BusinessRuleException`. `BaseFormDialog` catches `ValidationException` to show the message under the field; `BaseService.getAll()` skips a bad line with a `FileFormatException` warning | Clear messages instead of crashes |
+| 14 | Collections and generics | `ArrayList<T>`, `BaseService<T extends BaseEntity>`, `HashMap<String, Integer>` (login failures in `AuthService`), `EnumMap<Role, Integer>` (staff totals in `ReportService`), `LinkedHashMap` (attendance totals) | Store and group records |
+| 15 | Enums with fields and methods | `Role(displayName)` with `getDisplayName()`, `ClassTitle`, `MenuItem`, every status, `Discipline`, `BeltLevel` | Fixed allowed values, no typo strings |
+| 16 | `toString`, `equals`, `hashCode` | `BaseEntity` compares by ID; `ClassSession.toString()` shows the title, date and time in combo boxes | Objects compare and display correctly |
+| 17 | Factory method | `UserFactory.create(Role, ...)` and `UserFactory.fromFileLine(...)` return the right subclass as a `User` | Login code doesn't care which role it gets |
+| 18 | Upcasting, downcasting, `instanceof` | `UserFactory` returns a `Student` as a `User` (upcast); `MainFrame` uses `screen instanceof Refreshable refreshable`; the staff and student dialogs downcast to read `Instructor` / `Student` fields | Shows the difference, used safely |
+| 19 | Template method | `BaseService.getAll()` calls each subclass's `parseLine()`; `BaseFormDialog` calls `addFields()` and `onSave()`; `BaseTablePanel` fills its table from the subclass | The steps are fixed once; subclasses fill in the details |
