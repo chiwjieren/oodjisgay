@@ -7,6 +7,7 @@ import sdams.model.ClassSession;
 import sdams.model.FacilityProblem;
 import sdams.model.RevenueRow;
 import sdams.model.User;
+import sdams.model.Rating;
 import sdams.model.enums.AttendanceStatus;
 import sdams.model.enums.BookingStatus;
 import sdams.model.enums.ClassStatus;
@@ -102,7 +103,12 @@ public class WorkflowChecks {
         services.getAttendanceService().markAttendance(booking, started, AttendanceStatus.PRESENT, OFFICER);
         log.check("Attendance Officer marks the student present",
                 services.getAttendanceService().hasAttended(STUDENT, newClassId));
+        List<Rating> before = services.getRatingService().getByInstructor(started.getInstructorId());
         services.getRatingService().addRating(STUDENT, started, 4, "Good class");
+        List<Rating> after = services.getRatingService().getByInstructor(started.getInstructorId());
+        double expected = (services.getRatingService().getAverageScore(before) * before.size() + 4) / after.size();
+        log.check("Instructor's overall score includes the new rating", after.size() == before.size() + 1
+                && Math.abs(services.getRatingService().getAverageScore(after) - expected) < 0.001);
         log.check("Student rates the instructor after attendance",
                 services.getRatingService().getByStudent(STUDENT).size() > 0);
         LocalDate today = LocalDate.now();

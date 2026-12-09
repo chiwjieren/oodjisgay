@@ -22,7 +22,7 @@ import sdams.view.common.Theme;
 import sdams.view.common.UiHelper;
 
 /**
- * Student: rate the instructor of a class they attended, once per class.
+ * Student: rate the instructor of a class they attended, once per class, and see every instructor's overall score.
  *
  * @author Player C
  */
@@ -37,6 +37,7 @@ public class RateInstructorPanel extends BaseTablePanel { // OOP: inheritance
     private final JTextField instructorField = new JTextField();
     private final JComboBox<Integer> scoreBox = new JComboBox<>();
     private final JTextArea commentArea = new JTextArea(COMMENT_ROWS, 0);
+    private final InstructorScoresPanel scoresPanel;
     private final ErrorLabels errorLabels = new ErrorLabels();
 
     /** Builds the rating form and the list of the student's ratings. */
@@ -44,7 +45,9 @@ public class RateInstructorPanel extends BaseTablePanel { // OOP: inheritance
         super("Rate Instructor", COLUMNS, "ratings");
         this.services = services;
         this.studentId = studentId;
+        scoresPanel = new InstructorScoresPanel(services);
         addSidePanel(buildRatingForm());
+        addBelowTable(scoresPanel);
     }
 
     private JPanel buildRatingForm() {
@@ -67,10 +70,11 @@ public class RateInstructorPanel extends BaseTablePanel { // OOP: inheritance
         return UiHelper.formCard("Give a rating", fields, submitButton);
     }
 
-    // OOP: overriding - also reloads the classes that can still be rated
+    // OOP: overriding - also reloads the overall scores and the classes that can still be rated
     @Override
     public void refresh() {
         super.refresh();
+        scoresPanel.refresh();
         classBox.removeAllItems();
         try {
             for (ClassSession classSession : services.getRatingService().getClassesToRate(studentId)) {

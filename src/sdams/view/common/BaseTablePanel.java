@@ -32,6 +32,7 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
     private final FilterBar filterBar = new FilterBar(this);
     private final JPanel buttonBar = new JPanel(new FlowLayout(FlowLayout.LEFT, Theme.GAP, 0));
     private final JPanel summaryBar = new JPanel(new GridLayout(1, 0, Theme.GAP, 0));
+    private final JPanel bottom = new JPanel(new BorderLayout(0, Theme.GAP));
     private final JLabel countLabel = new JLabel();
     private final String itemName;
 
@@ -128,6 +129,11 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         add(holder, BorderLayout.WEST);
     }
 
+    /** Puts an extra part (e.g. a second small table) under the main table. */
+    protected void addBelowTable(JComponent component) {
+        bottom.add(component, BorderLayout.SOUTH);
+    }
+
     /** Draws every cell with this renderer, e.g. to colour some rows. */
     protected void setCellRenderer(TableCellRenderer renderer) {
         table.setDefaultRenderer(Object.class, renderer);
@@ -174,7 +180,6 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
     }
 
     private JPanel buildBottom() {
-        JPanel bottom = new JPanel(new BorderLayout());
         bottom.setOpaque(false);
         buttonBar.setOpaque(false);
         UiHelper.alignLeft(buttonBar);

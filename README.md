@@ -82,7 +82,8 @@ Books and pays for classes.
 - **Payments:** see every booking with its payment status. Double-click one to
   pay by cash, card, online banking or e-wallet. A failed payment can be tried again, and a
   paid one shows when and how it was paid. Online payment uses a QR code (see "Online payment").
-- **Rate Instructor:** rate the instructor (1 to 5 with a comment) of a class they attended.
+- **Rate Instructor:** rate the instructor (1 to 5 with a comment) of a class they attended, and
+  see every instructor's overall score from all students.
 - Dashboard: upcoming classes, unpaid bookings, classes attended.
 
 ### Facilities Officer
