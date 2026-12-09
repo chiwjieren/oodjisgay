@@ -12,6 +12,7 @@ import sdams.exception.SdamsException;
 import sdams.exception.ValidationException;
 import sdams.model.Booking;
 import sdams.model.ClassSession;
+import sdams.model.OnlinePayment;
 import sdams.model.Payment;
 import sdams.model.enums.PaymentMethod;
 import sdams.model.enums.PaymentStatus;
@@ -111,14 +112,29 @@ public class PaymentsPanel extends BaseTablePanel { // OOP: inheritance
                 return;
             }
             Booking booking = unpaidBookings.get(bookingBox.getSelectedIndex());
-            services.getBookingService().payBooking(booking.getId(), studentId, method);
+            boolean paid = true;
+            if (services.getOnlinePaymentService().isOnline(method)) {
+                paid = payOnline(booking, method);
+            } else {
+                services.getBookingService().payBooking(booking.getId(), studentId, method);
+            }
             refresh();
-            UiHelper.showInfo(this, Constants.MSG_PAID);
+            if (paid) {
+                UiHelper.showInfo(this, Constants.MSG_PAID);
+            } else {
+                UiHelper.showError(this, Constants.MSG_PAY_FAILED);
+            }
         } catch (ValidationException e) {
             errorLabels.show(this, e);
         } catch (SdamsException e) {
             UiHelper.showError(this, e.getMessage());
         }
+    }
+
+    // EXTRA: online payment - the QR window saves the result and says if it was paid
+    private boolean payOnline(Booking booking, PaymentMethod method) throws SdamsException {
+        OnlinePayment online = services.getOnlinePaymentService().start(booking.getId(), studentId, method);
+        return new QrPaymentDialog(this, services.getOnlinePaymentService(), online).open();
     }
 
     @Override

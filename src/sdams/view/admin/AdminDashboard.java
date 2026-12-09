@@ -19,13 +19,14 @@ import sdams.view.common.SummaryCard;
  */
 public class AdminDashboard extends DashboardPanel { // OOP: inheritance
 
-    private static final String[] COLUMNS = {"Payment ID", "Student", "Class", "Amount", "Status"};
+    private static final String[] COLUMNS = {"Payment ID", "Student", "Class", "Amount", "Method", "Status"};
     private static final int RECENT_COUNT = 5;
 
     private final AppServices services;
     private final SummaryCard staffCard = addCard("Active staff");
     private final SummaryCard studentsCard = addCard("Active students");
     private final SummaryCard paymentsCard = addCard("Payment records this month");
+    private final SummaryCard unpaidCard = addCard("Unpaid bookings");
 
     /** Builds the dashboard. */
     public AdminDashboard(AppServices services) {
@@ -41,6 +42,7 @@ public class AdminDashboard extends DashboardPanel { // OOP: inheritance
         LocalDate today = LocalDate.now();
         List<Payment> thisMonth = services.getPaymentService().filterByDate(today.withDayOfMonth(1), today);
         paymentsCard.setValue(String.valueOf(thisMonth.size()));
+        unpaidCard.setValue(String.valueOf(services.getBookingService().getAllUnpaidBookings().size()));
 
         // New payments are added at the end of the file, so the last ones are the most recent
         List<Payment> payments = services.getPaymentService().getAll();
@@ -54,6 +56,7 @@ public class AdminDashboard extends DashboardPanel { // OOP: inheritance
     private String[] toRow(Payment payment) throws SdamsException {
         return new String[] {payment.getId(), services.getUserService().getName(payment.getStudentId()),
             services.getBookingService().getClassTitle(payment.getBookingId()),
-            MoneyUtil.formatMoney(payment.getAmount()), payment.getStatus().name()};
+            MoneyUtil.formatMoney(payment.getAmount()), payment.getMethod().getDisplayName(),
+            payment.getStatus().name()};
     }
 }

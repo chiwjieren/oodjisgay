@@ -78,8 +78,17 @@ public class BookingService extends BaseService<Booking> { // OOP: inheritance
 
     /** Returns the student's active bookings that have no payment yet. */
     public List<Booking> getUnpaidBookings(String studentId) throws SdamsException {
+        return keepUnpaid(getByStudent(studentId));
+    }
+
+    /** Returns every student's active bookings that have no payment yet. */
+    public List<Booking> getAllUnpaidBookings() throws SdamsException {
+        return keepUnpaid(getAll());
+    }
+
+    private List<Booking> keepUnpaid(List<Booking> bookings) throws SdamsException {
         List<Booking> results = new ArrayList<>();
-        for (Booking booking : getByStudent(studentId)) {
+        for (Booking booking : bookings) {
             if (booking.isBooked() && !paymentService.isPaid(booking.getId())) {
                 results.add(booking);
             }

@@ -168,6 +168,19 @@ public final class Constants { // OOP: final class, static final fields
     public static final String MSG_ALREADY_RATED = "You have already rated this class.";
     public static final String MSG_BOOKED = "Class booked. You can pay for it on the Payments screen.";
     public static final String MSG_PAID = "Payment saved.";
+    public static final String MSG_PAY_FAILED = "The payment was not completed. The booking is still unpaid.";
+    public static final String MSG_WAITING_PAYMENT = "Waiting for payment...";
+    public static final String MSG_TEST_MODE = "Scan with your phone camera. Test mode: no real money is used.";
+    public static final String MSG_NO_INTERNET = "Could not connect. Check your internet connection.";
+    public static final String MSG_GATEWAY_REFUSED = "Stripe refused the request: ";
+    public static final String MSG_GATEWAY_ANSWER = "Stripe sent an answer the app can't read.";
+    public static final String MSG_NOT_ONLINE = "This payment method can't be paid online.";
+    public static final String MSG_TEST_KEY_ONLY = "stripe-key.txt must hold a Stripe test key (sk_test_...).";
+    public static final String MSG_NO_QR = "No QR code available. Use Open in browser.";
+    public static final String MSG_NO_BROWSER = "Could not open the browser.";
+    public static final String MSG_CONFIRM_CLOSE_ANYWAY =
+            "Close anyway? If you have already paid, tell an administrator.";
+    public static final String STATUS_UNPAID = "UNPAID"; // shown for a booking, never saved
     public static final String MSG_CONFIRM_PAY = "Pay %s for %s\nby %s?";
     public static final String MSG_RATED = "Thank you. Your rating was saved.";
     public static final String MSG_ATTENDANCE_TOO_EARLY = "Attendance can only be taken once the class has started.";

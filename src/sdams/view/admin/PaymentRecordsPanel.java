@@ -6,6 +6,8 @@ import java.util.List;
 import javax.swing.JComboBox;
 import sdams.exception.SdamsException;
 import sdams.exception.ValidationException;
+import sdams.model.Booking;
+import sdams.model.ClassSession;
 import sdams.model.Payment;
 import sdams.model.enums.PaymentStatus;
 import sdams.service.AppServices;
@@ -16,7 +18,7 @@ import sdams.view.common.BaseTablePanel;
 import sdams.view.common.DateField;
 
 /**
- * Administrator: view and filter past payments made by students.
+ * Administrator: see who has paid, how they paid, and which bookings are still unpaid.
  *
  * @author Player H
  */
@@ -25,10 +27,16 @@ public class PaymentRecordsPanel extends BaseTablePanel { // OOP: inheritance
     private static final String[] COLUMNS = {
         "Payment ID", "Student", "Class", "Amount", "Method", "Date", "Status"
     };
+    // UNPAID isn't a saved status: it is a booking without a paid payment
+    private static final Object[] STATUSES = {
+        PaymentStatus.PAID, Constants.STATUS_UNPAID, PaymentStatus.FAILED, PaymentStatus.REFUNDED
+    };
+    private static final String NONE = "-";
+
     private final AppServices services;
     private final DateField fromField = addDateFilter(Constants.FIELD_FROM);
     private final DateField toField = addDateFilter(Constants.FIELD_TO);
-    private final JComboBox<String> statusFilter = addComboFilter(Constants.FIELD_STATUS, PaymentStatus.values());
+    private final JComboBox<String> statusFilter = addComboFilter(Constants.FIELD_STATUS, STATUSES);
 
     /** Builds the screen. It has no buttons: payment records are read-only here. */
     public PaymentRecordsPanel(AppServices services) {
@@ -59,7 +67,30 @@ public class PaymentRecordsPanel extends BaseTablePanel { // OOP: inheritance
                 rows.add(row);
             }
         }
+        if (comboMatches(statusFilter, Constants.STATUS_UNPAID)) {
+            addUnpaidRows(rows, keyword);
+        }
         return rows;
+    }
+
+    // Unpaid bookings have no payment ID or method yet, so those cells show "-"
+    private void addUnpaidRows(List<String[]> rows, String keyword) throws SdamsException {
+        LocalDate from = fromField.getDate();
+        LocalDate to = toField.getDate();
+        for (Booking booking : services.getBookingService().getAllUnpaidBookings()) {
+            LocalDate date = booking.getBookingDate();
+            ClassSession classSession = services.getClassService().findOrNull(booking.getClassId());
+            boolean inRange = (from == null || !date.isBefore(from)) && (to == null || !date.isAfter(to));
+            if (classSession == null || !inRange) {
+                continue; // without its class the fee is unknown
+            }
+            String[] row = {NONE, services.getUserService().getName(booking.getStudentId()),
+                services.getBookingService().getClassTitle(booking.getId()),
+                MoneyUtil.formatMoney(classSession.getFee()), NONE, DateUtil.formatDate(date), Constants.STATUS_UNPAID};
+            if (booking.matches(keyword) || rowContains(row, keyword)) {
+                rows.add(row);
+            }
+        }
     }
 
     // Looks up the student's name and the class title for one payment

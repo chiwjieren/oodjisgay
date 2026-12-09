@@ -59,10 +59,11 @@ Manages the people who use the system.
 - **Staff:** add, edit, search and delete instructors, facilities officers and attendance officers.
   An instructor is given one discipline.
 - **Students:** add, edit, search and delete students.
-- **Payment Records:** view and search every payment, filtered by date range and status.
+- **Payment Records:** see who has paid, the payment method, and which bookings are unpaid or
+  failed. Filter by date range and status.
 - Deleting an account makes it inactive instead of removing it, so its history stays.
   A deleted student's upcoming bookings are cancelled and refunded.
-- Dashboard: active staff, active students, payments this month.
+- Dashboard: active staff, active students, payments this month, unpaid bookings.
 
 ### Instructor
 Teaches classes in their own discipline.
@@ -79,7 +80,8 @@ Books and pays for classes.
 - **My Bookings:** see their bookings, reschedule one to another class of the same
   discipline, or cancel it (a paid booking is refunded).
 - **Payments:** pay for a booked class (cash, card, online banking or e-wallet) after a
-  confirmation, and see their payment history.
+  confirmation, and see their payment history. Card, online banking and e-wallet can be paid
+  online with a QR code (see "Online payment").
 - **Rate Instructor:** rate the instructor (1 to 5 with a comment) of a class they attended.
 - Dashboard: upcoming classes, unpaid bookings, classes attended.
 
@@ -129,9 +131,24 @@ Beyond the features the assignment asks for:
 - Completed and cancelled classes can't be edited.
 - Attendance can be taken only once a class has started.
 - A student can rate a class only if they were marked Present or Late, and only once.
-- One payment per booking. Cancelling a paid booking refunds it.
+- One paid payment per booking. An online payment that is not completed is saved as FAILED and can
+  be tried again. Cancelling a paid booking marks it REFUNDED in SDAMS only, not in Stripe.
 - An instructor can change or delete a facility problem only while it is still Reported.
 - Dates are `dd/MM/yyyy`, times are 24-hour `HH:mm`, money is shown in RM.
+
+## Online payment (Stripe test mode)
+
+Optional. No real money is used. It uses Java's built-in `HttpClient`, no libraries.
+
+1. Create a free Stripe account and copy the **test** secret key (it starts with `sk_test_`).
+2. Put the key on the first line of `stripe-key.txt` in the project folder. Git ignores this file.
+3. Log in as a student, open Payments, choose Card, Online banking or E-wallet, and click Pay now.
+4. Scan the QR code, or click Open in browser. For a card, use Stripe's test card
+   `4242 4242 4242 4242` with any future date and any CVC.
+
+SDAMS asks Stripe every 3 seconds. Paid is saved as PAID; cancelled is saved as FAILED.
+Without a key, or with Cash, the payment is saved directly after the confirmation.
+The QR picture comes from api.qrserver.com, which receives only the payment link.
 
 ## Workflows
 

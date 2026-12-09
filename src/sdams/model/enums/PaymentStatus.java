@@ -6,5 +6,5 @@ package sdams.model.enums;
  * @author Player H
  */
 public enum PaymentStatus {
-    PAID, REFUNDED
+    PAID, FAILED, REFUNDED
 }

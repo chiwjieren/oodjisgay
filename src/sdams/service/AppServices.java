@@ -1,5 +1,6 @@
 package sdams.service;
 
+import sdams.model.interfaces.PaymentGateway;
 import sdams.util.FileHandler;
 
 /**
@@ -15,17 +16,25 @@ public class AppServices {
     private final ClassService classService;
     private final BookingService bookingService;
     private final PaymentService paymentService;
+    private final OnlinePaymentService onlinePaymentService;
     private final RatingService ratingService;
     private final AttendanceService attendanceService;
     private final EquipmentService equipmentService;
     private final FacilityProblemService facilityProblemService;
     private final ReportService reportService;
 
-    /** Creates all services with one shared FileHandler. */
+    // OOP: constructor overloading + this(...)
+    /** Creates all services with one shared FileHandler and the Stripe gateway. */
     public AppServices(FileHandler fileHandler) {
+        this(fileHandler, new StripeGateway());
+    }
+
+    /** Uses another payment gateway, e.g. a fake one for tests. */
+    public AppServices(FileHandler fileHandler, PaymentGateway gateway) {
         classService = new ClassService(fileHandler);
         paymentService = new PaymentService(fileHandler);
         bookingService = new BookingService(fileHandler, classService, paymentService);
+        onlinePaymentService = new OnlinePaymentService(gateway, bookingService, classService, paymentService);
         userService = new UserService(fileHandler, classService, bookingService);
         authService = new AuthService(userService);
         attendanceService = new AttendanceService(fileHandler, userService, classService);
@@ -58,6 +67,11 @@ public class AppServices {
     /** Returns the payment service. */
     public PaymentService getPaymentService() {
         return paymentService;
+    }
+
+    /** Returns the online payment service. */
+    public OnlinePaymentService getOnlinePaymentService() {
+        return onlinePaymentService;
     }
 
     /** Returns the rating service. */

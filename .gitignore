@@ -45,5 +45,8 @@ AGENTS.md
 !.settings/org.eclipse.core.resources.prefs
 .metadata/
 
+# Stripe test key (secret, never pushed)
+stripe-key.txt
+
 # Python cache
 __pycache__/

@@ -24,8 +24,8 @@ public class StatusCellRenderer extends DefaultTableCellRenderer { // OOP: inher
     static {
         addColor(Theme.STATUS_GREEN, "OPEN", "BOOKED", "PAID", "PRESENT", "RESOLVED", "Active", "Good", "New",
                 "In stock");
-        addColor(Theme.STATUS_ORANGE, "FULL", "LATE", "IN_PROGRESS", "Worn");
-        addColor(Theme.RED, "CANCELLED", "ABSENT", "REPORTED", "Damaged", "Low stock");
+        addColor(Theme.STATUS_ORANGE, "FULL", "UNPAID", "LATE", "IN_PROGRESS", "Worn");
+        addColor(Theme.RED, "CANCELLED", "FAILED", "ABSENT", "REPORTED", "Damaged", "Low stock");
         addColor(Theme.STATUS_GREY, "COMPLETED", "REFUNDED", "Inactive");
     }
 

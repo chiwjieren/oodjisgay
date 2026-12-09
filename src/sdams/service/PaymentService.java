@@ -51,6 +51,12 @@ public class PaymentService extends BaseService<Payment> { // OOP: inheritance
         return payment;
     }
 
+    /** Saves an online payment that was not completed. The booking stays unpaid, so it can be tried again. */
+    public void addFailed(Booking booking, double amount, PaymentMethod method) throws SdamsException {
+        add(new Payment(nextId(), booking.getId(), booking.getStudentId(), amount, method,
+                LocalDate.now(), PaymentStatus.FAILED));
+    }
+
     /** Returns true if the booking has a PAID payment. */
     public boolean isPaid(String bookingId) throws SdamsException {
         for (Payment payment : getAll()) {

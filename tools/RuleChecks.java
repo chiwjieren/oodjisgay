@@ -28,9 +28,11 @@ public class RuleChecks {
         String folder = copySampleData();
         RuleChecks checks = new RuleChecks();
         checks.runValidatorChecks();
-        AppServices services = new AppServices(new FileHandler(folder));
+        OnlinePaymentChecks.FakeGateway gateway = new OnlinePaymentChecks.FakeGateway();
+        AppServices services = new AppServices(new FileHandler(folder), gateway);
         new WorkflowChecks(checks, services, folder).runAll();
         new ClassRuleChecks(checks, services).runAll();
+        new OnlinePaymentChecks(checks, services, gateway).runAll();
         System.out.println();
         System.out.println(checks.passed + " passed, " + checks.failed + " failed");
         if (checks.failed > 0) {
