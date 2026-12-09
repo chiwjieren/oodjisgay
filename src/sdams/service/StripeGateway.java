@@ -24,6 +24,7 @@ import sdams.util.FileHandler;
 public class StripeGateway implements PaymentGateway { // OOP: interface; EXTRA: online payment with QR code
 
     private static final String STRIPE_URL = "https://api.stripe.com";
+    private static final String STRIPE_VERSION = "2026-09-30.endive"; // fixed, so a Stripe update can't break the app
     private static final String PAGES_PATH = "/v1/checkout/sessions";
     private static final String KEY_FILE = "stripe-key.txt";
     private static final String TEST_KEY_START = "sk_test_";
@@ -58,7 +59,7 @@ public class StripeGateway implements PaymentGateway { // OOP: interface; EXTRA:
             throws SdamsException {
         long sen = Math.round(amount * SEN_PER_RINGGIT); // Stripe counts in sen: RM 50.00 is 5000
         String form = "mode=payment"
-                + "&payment_method_types[0]=" + toStripeType(method)
+                + "&allowed_payment_method_types[0]=" + toStripeType(method)
                 + "&line_items[0][quantity]=1"
                 + "&line_items[0][price_data][currency]=myr"
                 + "&line_items[0][price_data][unit_amount]=" + sen
@@ -101,7 +102,8 @@ public class StripeGateway implements PaymentGateway { // OOP: interface; EXTRA:
     }
 
     private HttpRequest.Builder request(String path) throws SdamsException {
-        return webClient.request(baseUrl + path).header("Authorization", "Bearer " + readKey());
+        return webClient.request(baseUrl + path).header("Authorization", "Bearer " + readKey())
+                .header("Stripe-Version", STRIPE_VERSION);
     }
 
     private String send(HttpRequest request) throws PaymentGatewayException {
