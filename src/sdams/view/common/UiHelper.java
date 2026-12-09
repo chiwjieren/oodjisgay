@@ -105,6 +105,11 @@ public final class UiHelper {
         return block;
     }
 
+    /** Moves a left FlowLayout bar back by its first gap, so it lines up with the page title. */
+    public static void alignLeft(JPanel bar) {
+        bar.setBorder(BorderFactory.createEmptyBorder(0, -Theme.GAP, 0, 0));
+    }
+
     /** Gives a screen the standard grey background and outer padding. */
     public static void pagePadding(JComponent page) {
         page.setBackground(Theme.BACKGROUND);
@@ -127,7 +132,11 @@ public final class UiHelper {
         JLabel headingLabel = new JLabel(heading);
         headingLabel.setFont(Theme.HEADING_FONT);
         content.add(headingLabel, BorderLayout.NORTH);
-        content.add(fields, BorderLayout.CENTER);
+        // NORTH keeps the fields at their natural height when the card is stretched
+        JPanel holder = new JPanel(new BorderLayout());
+        holder.setOpaque(false);
+        holder.add(fields, BorderLayout.NORTH);
+        content.add(holder, BorderLayout.CENTER);
         content.add(button, BorderLayout.SOUTH);
         return card(content);
     }

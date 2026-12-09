@@ -1,13 +1,9 @@
 package sdams.view.admin;
 
 import java.awt.Component;
-import javax.swing.JComboBox;
-import sdams.model.Student;
 import sdams.model.User;
-import sdams.model.enums.BeltLevel;
 import sdams.model.enums.Role;
 import sdams.service.UserService;
-import sdams.util.Constants;
 import sdams.view.common.UserFormDialog;
 
 /**
@@ -17,25 +13,14 @@ import sdams.view.common.UserFormDialog;
  */
 public class StudentFormDialog extends UserFormDialog { // OOP: inheritance
 
-    private final JComboBox<BeltLevel> beltBox = new JComboBox<>(BeltLevel.values());
-
     /** student is null for Add, or the student to edit. */
     public StudentFormDialog(Component parent, UserService userService, User student) {
         super(parent, student == null ? "Add Student" : "Edit Student", userService, student);
     }
 
-    // OOP: overriding - students have a belt level
+    // OOP: overriding - students have no extra fields, so this stays empty
     @Override
     protected void addRoleFields() {
-        addField(Constants.FIELD_BELT_LEVEL, beltBox);
-    }
-
-    @Override
-    protected void loadRoleFields(User user) {
-        // OOP: instanceof + downcast - the belt level belongs to Student only
-        if (user instanceof Student student) {
-            beltBox.setSelectedItem(student.getBeltLevel());
-        }
     }
 
     @Override
@@ -45,7 +30,6 @@ public class StudentFormDialog extends UserFormDialog { // OOP: inheritance
 
     @Override
     protected String getExtraValue() {
-        BeltLevel belt = (BeltLevel) beltBox.getSelectedItem();
-        return belt.name();
+        return "";
     }
 }

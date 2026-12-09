@@ -4,14 +4,13 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.util.List;
+import javax.swing.Box;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.ListSelectionModel;
 import javax.swing.table.TableCellRenderer;
 import sdams.exception.SdamsException;
 import sdams.exception.ValidationException;
@@ -26,7 +25,7 @@ import sdams.util.Constants;
 public abstract class BaseTablePanel extends JPanel implements Refreshable { // OOP: abstract class
 
     private final ReadOnlyTableModel tableModel;
-    private final JTable table;
+    private final AcademyTable table;
     // OOP: composition - the screen is built from a filter bar, a table and a button bar
     private final FilterBar filterBar = new FilterBar(this);
     private final JPanel buttonBar = new JPanel(new FlowLayout(FlowLayout.LEFT, Theme.GAP, 0));
@@ -41,9 +40,7 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         UiHelper.pagePadding(this);
 
         tableModel = new ReadOnlyTableModel(columnNames); // editing is done in dialogs
-        table = new JTable(tableModel);
-        table.setRowHeight(Theme.TABLE_ROW_HEIGHT);
-        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table = new AcademyTable(tableModel);
         table.setRowSorter(tableModel.createSorter()); // EXTRA: click-to-sort tables
 
         // Heading on top; filters, table and buttons below it; an optional side form on the left
@@ -76,6 +73,7 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
     @Override
     public void refresh() {
         reloadTable();
+        table.fitColumns(); // not while typing a search, or the columns would jump around
     }
 
     // OOP: template method - the steps are fixed, loadRows() differs per screen
@@ -124,6 +122,7 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         JPanel holder = new JPanel(new BorderLayout());
         holder.setOpaque(false);
         holder.add(sidePanel, BorderLayout.NORTH); // keeps the card at its natural height
+        holder.add(Box.createHorizontalStrut(Theme.SIDE_PANEL_WIDTH), BorderLayout.SOUTH); // at least this wide
         add(holder, BorderLayout.WEST);
     }
 
@@ -164,6 +163,7 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         JPanel bottom = new JPanel(new BorderLayout());
         bottom.setOpaque(false);
         buttonBar.setOpaque(false);
+        UiHelper.alignLeft(buttonBar);
         countLabel.setForeground(Theme.MUTED_TEXT);
         bottom.add(buttonBar, BorderLayout.WEST);
         bottom.add(countLabel, BorderLayout.EAST);

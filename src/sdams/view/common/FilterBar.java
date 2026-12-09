@@ -1,11 +1,12 @@
 package sdams.view.common;
 
+import java.awt.BorderLayout;
 import java.awt.FlowLayout;
-import java.awt.GridLayout;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.Box;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
@@ -30,11 +31,12 @@ public class FilterBar extends JPanel { // OOP: inheritance
     public FilterBar(BaseTablePanel screen) {
         super(new FlowLayout(FlowLayout.LEFT, Theme.GAP, 0));
         this.screen = screen;
+        UiHelper.alignLeft(this);
         setOpaque(false);
         add(labelled(Constants.LABEL_SEARCH, searchField));
         JButton clearButton = Theme.plainButton(Constants.BUTTON_CLEAR);
         clearButton.addActionListener(e -> clearAll());
-        add(clearButton);
+        add(labelled(" ", clearButton)); // an empty label keeps the button level with the fields
         // Search while typing
         searchField.addKeyListener(new KeyAdapter() {
             @Override
@@ -88,10 +90,11 @@ public class FilterBar extends JPanel { // OOP: inheritance
     }
 
     private JPanel labelled(String label, JComponent component) {
-        JPanel block = new JPanel(new GridLayout(2, 1));
+        JPanel block = new JPanel(new BorderLayout(0, Theme.SMALL_GAP));
         block.setOpaque(false);
-        block.add(UiHelper.fieldLabel(label));
-        block.add(component);
+        block.add(Box.createVerticalStrut(Theme.FIELD_HEIGHT), BorderLayout.WEST); // same height for every field
+        block.add(UiHelper.fieldLabel(label), BorderLayout.NORTH);
+        block.add(component, BorderLayout.CENTER);
         return block;
     }
 

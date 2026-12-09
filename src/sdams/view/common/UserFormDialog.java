@@ -35,13 +35,13 @@ public abstract class UserFormDialog extends BaseFormDialog { // OOP: inheritanc
         this.existingUser = existingUser;
     }
 
-    /** Adds the fields only this role has (e.g. belt level). */
+    /** Adds the fields only this role has (e.g. discipline). */
     protected abstract void addRoleFields();
 
     /** Returns the role to save. */
     protected abstract Role getSelectedRole();
 
-    /** Returns the value for the extra column (discipline, belt level or empty). */
+    /** Returns the value for the extra column (the discipline, or empty). */
     protected abstract String getExtraValue();
 
     /** Fills the role fields when editing. Roles without extra fields keep this empty version. */

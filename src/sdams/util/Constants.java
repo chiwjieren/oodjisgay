@@ -77,7 +77,6 @@ public final class Constants { // OOP: final class, static final fields
     public static final String FIELD_ROLE = "Role";
     public static final String FIELD_STATUS = "Status";
     public static final String FIELD_DISCIPLINE = "Discipline";
-    public static final String FIELD_BELT_LEVEL = "Belt level";
     public static final String FIELD_TITLE = "Class title";
     public static final String FIELD_DATE = "Date";
     public static final String FIELD_START_TIME = "Start time";

@@ -2,7 +2,6 @@ package sdams.view.common;
 
 import java.awt.Component;
 import javax.swing.JTable;
-import javax.swing.table.DefaultTableCellRenderer;
 
 /**
  * Draws a whole table row in red when one of its cells holds a warning text,
@@ -10,7 +9,7 @@ import javax.swing.table.DefaultTableCellRenderer;
  *
  * @author Player J
  */
-public class WarningRowRenderer extends DefaultTableCellRenderer { // EXTRA: low-stock and low-attendance highlighting
+public class WarningRowRenderer extends StatusCellRenderer { // EXTRA: low-stock and low-attendance highlighting
 
     private final int warningColumn;
     private final String warningText;

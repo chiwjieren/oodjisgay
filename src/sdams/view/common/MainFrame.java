@@ -35,6 +35,7 @@ public class MainFrame extends JFrame {
         this.services = services;
         User user = Session.getCurrentUser(); // OOP: static - the one logged-in user, set by AuthService
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setIconImage(Logo.windowIcon());
         setSize(Theme.WINDOW_WIDTH, Theme.WINDOW_HEIGHT);
         setLocationRelativeTo(null);
 

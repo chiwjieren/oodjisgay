@@ -58,7 +58,7 @@ Runs the academy and looks after the administrators.
 Manages the people who use the system.
 - **Staff:** add, edit, search and delete instructors, facilities officers and attendance officers.
   An instructor is given one discipline.
-- **Students:** add, edit, search and delete students, with their belt level.
+- **Students:** add, edit, search and delete students.
 - **Payment Records:** view and search every payment, filtered by date range and status.
 - Deleting an account makes it inactive instead of removing it, so its history stays.
   A deleted student's upcoming bookings are cancelled and refunded.
@@ -184,8 +184,8 @@ Every use below is tagged in the code with a `// OOP:` comment.
 | 12 | Composition, aggregation, association | `MainFrame` has a `HeaderBar`, `Sidebar` and content area; every service has a `FileHandler`; `BookingService` uses `ClassService` and `PaymentService`; `Booking` holds `studentId` and `classId` (association by ID) | Objects are built from parts, not only by inheritance |
 | 13 | Exceptions and custom exceptions | `SdamsException` → `ValidationException`, `RecordNotFoundException`, `FileFormatException`, `BusinessRuleException`. `BaseFormDialog` catches `ValidationException` to show the message under the field; `BaseService.getAll()` skips a bad line with a `FileFormatException` warning | Clear messages instead of crashes |
 | 14 | Collections and generics | `ArrayList<T>`, `BaseService<T extends BaseEntity>`, `HashMap<String, Integer>` (login failures in `AuthService`), `EnumMap<Role, Integer>` (staff totals in `ReportService`), `LinkedHashMap` (attendance totals) | Store and group records |
-| 15 | Enums with fields and methods | `Role(displayName)` with `getDisplayName()`, `ClassTitle`, `MenuItem`, every status, `Discipline`, `BeltLevel` | Fixed allowed values, no typo strings |
+| 15 | Enums with fields and methods | `Role(displayName)` with `getDisplayName()`, `ClassTitle`, `MenuItem`, every status, `Discipline` | Fixed allowed values, no typo strings |
 | 16 | `toString`, `equals`, `hashCode` | `BaseEntity` compares by ID; `ClassSession.toString()` shows the title, date and time in combo boxes | Objects compare and display correctly |
 | 17 | Factory method | `UserFactory.create(Role, ...)` and `UserFactory.fromFileLine(...)` return the right subclass as a `User` | Login code doesn't care which role it gets |
-| 18 | Upcasting, downcasting, `instanceof` | `UserFactory` returns a `Student` as a `User` (upcast); `MainFrame` uses `screen instanceof Refreshable refreshable`; the staff and student dialogs downcast to read `Instructor` / `Student` fields | Shows the difference, used safely |
+| 18 | Upcasting, downcasting, `instanceof` | `UserFactory` returns a `Student` as a `User` (upcast); `MainFrame` uses `screen instanceof Refreshable refreshable`; `StaffFormDialog` downcasts to `Instructor` to read the discipline | Shows the difference, used safely |
 | 19 | Template method | `BaseService.getAll()` calls each subclass's `parseLine()`; `BaseFormDialog` calls `addFields()` and `onSave()`; `BaseTablePanel` fills its table from the subclass | The steps are fixed once; subclasses fill in the details |

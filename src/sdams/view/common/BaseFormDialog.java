@@ -83,6 +83,8 @@ public abstract class BaseFormDialog { // OOP: abstract class
     private JPanel buildButtons() {
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, Theme.GAP, 0));
         buttons.setOpaque(false);
+        // Cancels the last gap, so Save lines up with the fields
+        buttons.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, -Theme.GAP));
         JButton cancelButton = Theme.plainButton("Cancel");
         JButton saveButton = Theme.primaryButton("Save");
         cancelButton.addActionListener(e -> dialog.dispose());

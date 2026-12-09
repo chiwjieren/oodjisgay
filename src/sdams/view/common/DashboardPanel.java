@@ -5,7 +5,6 @@ import java.awt.GridLayout;
 import java.util.List;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.JTable;
 import sdams.exception.SdamsException;
 
 /**
@@ -20,14 +19,14 @@ public abstract class DashboardPanel extends JPanel implements Refreshable { // 
 
     private final JPanel cardBar = new JPanel(new GridLayout(1, 0, Theme.GAP, 0));
     private final ReadOnlyTableModel tableModel;
+    private final AcademyTable table;
 
     /** Builds the layout. tableTitle is shown above the table, e.g. "Upcoming classes". */
     protected DashboardPanel(String tableTitle, String[] columnNames) {
         super(new BorderLayout(0, Theme.GAP));
         UiHelper.pagePadding(this);
         tableModel = new ReadOnlyTableModel(columnNames);
-        JTable table = new JTable(tableModel);
-        table.setRowHeight(Theme.TABLE_ROW_HEIGHT);
+        table = new AcademyTable(tableModel);
         table.setRowSorter(tableModel.createSorter()); // EXTRA: click-to-sort tables
 
         // Title, then cards, then the table title, each at its natural height
@@ -60,6 +59,7 @@ public abstract class DashboardPanel extends JPanel implements Refreshable { // 
             for (String[] row : rows) {
                 tableModel.addRow(row);
             }
+            table.fitColumns();
         } catch (SdamsException e) {
             UiHelper.showError(this, e.getMessage());
         }

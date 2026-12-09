@@ -1,7 +1,6 @@
 package sdams.model;
 
 import sdams.exception.FileFormatException;
-import sdams.model.enums.BeltLevel;
 import sdams.model.enums.Discipline;
 import sdams.model.enums.Role;
 import sdams.model.enums.UserStatus;
@@ -31,8 +30,7 @@ public final class UserFactory { // OOP: factory method
                 return new Instructor(id, username, passwordHash, fullName, email, phone, status,
                         Discipline.valueOf(extra));
             case STUDENT:
-                return new Student(id, username, passwordHash, fullName, email, phone, status,
-                        BeltLevel.valueOf(extra));
+                return new Student(id, username, passwordHash, fullName, email, phone, status);
             case FACILITIES:
                 return new FacilitiesOfficer(id, username, passwordHash, fullName, email, phone, status);
             case ATTENDANCE:

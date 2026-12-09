@@ -2,7 +2,6 @@ package sdams.view.admin;
 
 import java.util.List;
 import sdams.exception.SdamsException;
-import sdams.model.Student;
 import sdams.model.User;
 import sdams.model.enums.Role;
 import sdams.service.UserService;
@@ -17,7 +16,7 @@ import sdams.view.common.UserTablePanel;
 public class StudentsPanel extends UserTablePanel { // OOP: inheritance
 
     private static final String[] COLUMNS = {
-        "Student ID", "Full name", "Username", "Email", "Phone", "Belt level", "Status"
+        "Student ID", "Full name", "Username", "Email", "Phone", "Status"
     };
 
     /** Builds the screen. */
@@ -32,13 +31,8 @@ public class StudentsPanel extends UserTablePanel { // OOP: inheritance
 
     @Override
     protected String[] toRow(User user) {
-        String belt = "";
-        // OOP: instanceof + downcast - the list holds Users, but only a Student has a belt
-        if (user instanceof Student student) {
-            belt = student.getBeltLevel().getDisplayName();
-        }
         return new String[] {user.getId(), user.getFullName(), user.getUsername(), user.getEmail(),
-            user.getPhone(), belt, user.getStatus().getDisplayName()};
+            user.getPhone(), user.getStatus().getDisplayName()};
     }
 
     @Override

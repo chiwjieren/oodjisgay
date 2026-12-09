@@ -1,7 +1,6 @@
 package sdams.view.common;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.util.EnumMap;
@@ -27,11 +26,9 @@ public class Sidebar extends JPanel {
     public Sidebar(List<MenuItem> items, MainFrame mainFrame) {
         super(new BorderLayout());
         this.mainFrame = mainFrame;
-        setBackground(Theme.SURFACE);
+        setBackground(Theme.INK);
         setPreferredSize(new Dimension(Theme.SIDEBAR_WIDTH, 0));
-        setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 0, 1, Theme.BORDER),
-                BorderFactory.createEmptyBorder(Theme.GAP, Theme.GAP, Theme.GAP, Theme.GAP)));
+        setBorder(BorderFactory.createEmptyBorder(Theme.GAP, Theme.GAP, Theme.PADDING, Theme.GAP));
 
         JPanel menu = new JPanel(new GridLayout(0, 1, 0, Theme.SMALL_GAP));
         menu.setOpaque(false);
@@ -47,22 +44,21 @@ public class Sidebar extends JPanel {
         for (Map.Entry<MenuItem, JButton> entry : buttons.entrySet()) {
             JButton button = entry.getValue();
             if (entry.getKey() == selected) {
-                button.setBackground(Theme.PRIMARY);
-                button.setForeground(Color.WHITE);
+                button.setBackground(Theme.RED);
+                button.setForeground(Theme.SURFACE);
+                button.setIcon(new BeltIcon(Theme.SURFACE)); // the current page wears the belt
             } else {
-                button.setBackground(Theme.SURFACE);
-                button.setForeground(Theme.TEXT);
+                button.setBackground(Theme.INK);
+                button.setForeground(Theme.MUTED_ON_INK);
+                button.setIcon(null);
             }
         }
     }
 
     private JButton makeButton(MenuItem item) {
-        JButton button = new JButton(item.getDisplayName());
-        button.setFont(Theme.BODY_FONT);
+        JButton button = Theme.darkButton(item.getDisplayName());
+        button.setIconTextGap(Theme.CELL_PADDING);
         button.setHorizontalAlignment(SwingConstants.LEFT);
-        button.setContentAreaFilled(false);
-        button.setOpaque(true);
-        button.setFocusPainted(false);
         button.setBorder(BorderFactory.createEmptyBorder(Theme.GAP, Theme.GAP, Theme.GAP, Theme.GAP));
         button.addActionListener(e -> mainFrame.showScreen(item));
         buttons.put(item, button);

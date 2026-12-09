@@ -21,6 +21,7 @@ import sdams.model.ClassSession;
 import sdams.model.enums.AttendanceStatus;
 import sdams.service.AppServices;
 import sdams.util.Constants;
+import sdams.view.common.AcademyTable;
 import sdams.view.common.DateTimeSpinner;
 import sdams.view.common.Refreshable;
 import sdams.view.common.Theme;
@@ -60,8 +61,7 @@ public class TakeAttendancePanel extends JPanel implements Refreshable { // OOP:
             }
         };
         // No click-to-sort here: row numbers must match the bookings list when saving
-        table = new JTable(tableModel);
-        table.setRowHeight(Theme.TABLE_ROW_HEIGHT);
+        table = new AcademyTable(tableModel);
         JComboBox<AttendanceStatus> statusEditor = new JComboBox<>(AttendanceStatus.values());
         table.getColumnModel().getColumn(STATUS_COLUMN).setCellEditor(new DefaultCellEditor(statusEditor));
 
@@ -77,8 +77,9 @@ public class TakeAttendancePanel extends JPanel implements Refreshable { // OOP:
     private JPanel buildChooser() {
         JPanel chooser = new JPanel(new FlowLayout(FlowLayout.LEFT, Theme.GAP, 0));
         chooser.setOpaque(false);
+        UiHelper.alignLeft(chooser);
         // Pick the day first, then one of that day's classes
-        classBox.setPreferredSize(new Dimension(Theme.CHOOSER_WIDTH, dateSpinner.getPreferredSize().height));
+        classBox.setPreferredSize(new Dimension(Theme.CHOOSER_WIDTH, Theme.FIELD_HEIGHT));
         chooser.add(labelled(Constants.FIELD_DATE, dateSpinner));
         chooser.add(labelled(Constants.FIELD_CLASS, classBox));
         dateSpinner.addChangeListener(e -> loadClasses());
@@ -99,6 +100,7 @@ public class TakeAttendancePanel extends JPanel implements Refreshable { // OOP:
         bar.setOpaque(false);
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, Theme.GAP, 0));
         buttons.setOpaque(false);
+        UiHelper.alignLeft(buttons);
         JButton saveButton = Theme.primaryButton("Save attendance");
         JButton resetButton = Theme.plainButton("Reset");
         saveButton.addActionListener(e -> saveAttendance());

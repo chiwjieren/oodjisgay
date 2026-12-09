@@ -1,8 +1,11 @@
 package sdams.view.common;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JFrame;
@@ -22,6 +25,9 @@ import sdams.util.Constants;
  */
 public class LoginFrame extends JFrame {
 
+    private static final int LOGO_SIZE = 120;
+    private static final int BRAND_PADDING = 48;
+
     private final AppServices services;
     private final JTextField usernameField = new JTextField(20);
     private final JPasswordField passwordField = new JPasswordField(20);
@@ -34,6 +40,7 @@ public class LoginFrame extends JFrame {
         super("SDAMS - Sign in");
         this.services = services;
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setIconImage(Logo.windowIcon());
         setSize(Theme.WINDOW_WIDTH, Theme.WINDOW_HEIGHT);
         setLocationRelativeTo(null);
         setLayout(new GridLayout(1, 2));
@@ -42,21 +49,27 @@ public class LoginFrame extends JFrame {
     }
 
     private JPanel buildBrandPanel() {
-        JPanel text = new JPanel(new GridLayout(3, 1, 0, Theme.GAP));
+        JPanel text = new JPanel(new GridLayout(0, 1));
         text.setOpaque(false);
-        JLabel name = new JLabel("Self Defence Academy", SwingConstants.CENTER);
-        name.setFont(Theme.TITLE_FONT);
-        JLabel system = new JLabel("Management System", SwingConstants.CENTER);
-        system.setFont(Theme.HEADING_FONT);
-        JLabel styles = new JLabel("Karate · Judo · Taekwondo · MMA", SwingConstants.CENTER);
-        styles.setForeground(Theme.MUTED_TEXT);
-        text.add(name);
-        text.add(system);
-        text.add(styles);
-        JPanel panel = new JPanel(new GridBagLayout()); // centres the text
-        panel.setBackground(Theme.BRAND_BACKGROUND);
-        panel.add(text);
+        text.add(brandLabel("Self Defence", Theme.HERO_FONT, Theme.SURFACE));
+        text.add(brandLabel("Academy", Theme.HERO_FONT, Theme.SURFACE));
+        text.add(brandLabel("Management System", Theme.TITLE_FONT, Theme.SURFACE));
+        text.add(brandLabel("Karate · Judo · Taekwondo · MMA", Theme.HEADING_FONT, Theme.MUTED_ON_INK));
+        JPanel top = new JPanel(new BorderLayout(0, Theme.PADDING));
+        top.setOpaque(false);
+        top.add(new JLabel(new Logo(LOGO_SIZE), SwingConstants.LEFT), BorderLayout.NORTH);
+        top.add(text, BorderLayout.CENTER);
+        JPanel panel = new UniformPanel(new BorderLayout()); // OOP: upcasting
+        panel.setBorder(BorderFactory.createEmptyBorder(BRAND_PADDING, BRAND_PADDING, BRAND_PADDING, BRAND_PADDING));
+        panel.add(top, BorderLayout.NORTH);
         return panel;
+    }
+
+    private JLabel brandLabel(String text, Font font, Color color) {
+        JLabel label = new JLabel(text);
+        label.setFont(font);
+        label.setForeground(color);
+        return label;
     }
 
     private JPanel buildFormPanel() {

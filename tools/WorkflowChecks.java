@@ -163,7 +163,7 @@ public class WorkflowChecks {
         for (String[] bad : badUsers) {
             try {
                 services.getUserService().addUser(Role.STUDENT, bad[0], bad[1], "secret12", bad[2], "0123456789",
-                        UserStatus.ACTIVE, "WHITE");
+                        UserStatus.ACTIVE, "");
                 log.failNoError("Add student " + bad[0] + "/" + bad[1]);
             } catch (SdamsException e) {
                 log.checkMessage("Add student refused", bad[3], e);

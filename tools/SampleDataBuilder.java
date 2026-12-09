@@ -85,11 +85,11 @@ public class SampleDataBuilder {
         addUser(Role.INSTRUCTOR, "U005", "maria", "instructor123", "Maria Lopez", "0123456705", UserStatus.ACTIVE, "JUDO");
         addUser(Role.INSTRUCTOR, "U006", "minho", "instructor123", "Min-ho Park", "0123456706", UserStatus.ACTIVE, "TAEKWONDO");
         addUser(Role.INSTRUCTOR, "U007", "ryan", "instructor123", "Ryan Cole", "0123456707", UserStatus.INACTIVE, "MMA");
-        addUser(Role.STUDENT, "U008", "alif", "student123", "Alif Hakim", "0123456708", UserStatus.ACTIVE, "WHITE");
-        addUser(Role.STUDENT, "U009", "meiling", "student123", "Mei Ling Wong", "0123456709", UserStatus.ACTIVE, "YELLOW");
-        addUser(Role.STUDENT, "U010", "ravi", "student123", "Ravi Kumar", "0123456710", UserStatus.ACTIVE, "GREEN");
-        addUser(Role.STUDENT, "U011", "sarah", "student123", "Sarah Lim", "0123456711", UserStatus.ACTIVE, "BLUE");
-        addUser(Role.STUDENT, "U012", "jason", "student123", "Jason Ng", "0123456712", UserStatus.INACTIVE, "WHITE");
+        addUser(Role.STUDENT, "U008", "alif", "student123", "Alif Hakim", "0123456708", UserStatus.ACTIVE, "");
+        addUser(Role.STUDENT, "U009", "meiling", "student123", "Mei Ling Wong", "0123456709", UserStatus.ACTIVE, "");
+        addUser(Role.STUDENT, "U010", "ravi", "student123", "Ravi Kumar", "0123456710", UserStatus.ACTIVE, "");
+        addUser(Role.STUDENT, "U011", "sarah", "student123", "Sarah Lim", "0123456711", UserStatus.ACTIVE, "");
+        addUser(Role.STUDENT, "U012", "jason", "student123", "Jason Ng", "0123456712", UserStatus.INACTIVE, "");
         addUser(Role.FACILITIES, FACILITIES_ID, "facilities", "facilities123", "Farid Ismail", "0123456713", UserStatus.ACTIVE, "");
         addUser(Role.ATTENDANCE, OFFICER_ID, "attendance", "attendance123", "Grace Lee", "0123456714", UserStatus.ACTIVE, "");
         addUser(Role.INSTRUCTOR, "U015", "kelwintan", "instructor67", "Kelwin Tan", "0123456715", UserStatus.ACTIVE, "JUDO");

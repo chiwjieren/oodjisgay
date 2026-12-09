@@ -188,15 +188,12 @@ public class UserService extends BaseService<User> { // OOP: inheritance
         }
     }
 
-    // Instructors need a discipline and students a belt level
+    // Only instructors have an extra field: their discipline
     private void checkRoleFields(Role role, UserStatus status, String extra) throws ValidationException {
         Validator.requireSelected(Constants.FIELD_ROLE, role);
         Validator.requireSelected(Constants.FIELD_STATUS, status);
         if (role == Role.INSTRUCTOR) {
             Validator.requireText(Constants.FIELD_DISCIPLINE, extra);
-        }
-        if (role == Role.STUDENT) {
-            Validator.requireText(Constants.FIELD_BELT_LEVEL, extra);
         }
     }
 
