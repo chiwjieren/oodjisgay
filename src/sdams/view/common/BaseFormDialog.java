@@ -48,6 +48,11 @@ public abstract class BaseFormDialog { // OOP: abstract class
     /** Validates and saves through a service. Throw ValidationException for a bad field. */
     protected abstract void onSave() throws SdamsException;
 
+    /** Returns the text of the main button. Override it when "Save" doesn't fit. */
+    protected String getSaveText() {
+        return "Save";
+    }
+
     /** Adds a labelled field with its own error label. */
     protected void addField(String label, JComponent field) {
         if (currentRow == null || currentRow.getComponentCount() == FIELDS_PER_ROW) {
@@ -86,7 +91,7 @@ public abstract class BaseFormDialog { // OOP: abstract class
         // Cancels the last gap, so Save lines up with the fields
         buttons.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, -Theme.GAP));
         JButton cancelButton = Theme.plainButton("Cancel");
-        JButton saveButton = Theme.primaryButton("Save");
+        JButton saveButton = Theme.primaryButton(getSaveText());
         cancelButton.addActionListener(e -> dialog.dispose());
         saveButton.addActionListener(e -> save());
         buttons.add(cancelButton);

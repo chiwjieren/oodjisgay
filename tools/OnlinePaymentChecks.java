@@ -76,13 +76,15 @@ public class OnlinePaymentChecks {
         boolean paid = online.cancel(page);
         log.check("Cancel closes the page and saves FAILED",
                 !paid && gateway.closed && lastPayment().getStatus() == PaymentStatus.FAILED);
-        log.check("Booking is still unpaid after FAILED", !services.getPaymentService().isPaid(id));
+        log.check("Booking is still unpaid after FAILED", !services.getPaymentService().isPaid(id)
+                && services.getPaymentService().findLatest(id).getStatus() == PaymentStatus.FAILED);
 
         // The student pays and Cancel is clicked before the app noticed: the payment must count
         page = online.start(id, student, PaymentMethod.ONLINE_BANKING);
         gateway.paid = true;
         log.check("Paid just before Cancel is saved as PAID with its method", online.cancel(page)
                 && lastPayment().isPaid() && lastPayment().getMethod() == PaymentMethod.ONLINE_BANKING);
+        log.check("The booking now shows PAID, not FAILED", services.getPaymentService().findLatest(id).isPaid());
         try {
             online.start(id, student, PaymentMethod.CARD);
             log.failNoError("Pay twice online");

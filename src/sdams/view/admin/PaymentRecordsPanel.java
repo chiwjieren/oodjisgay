@@ -31,7 +31,6 @@ public class PaymentRecordsPanel extends BaseTablePanel { // OOP: inheritance
     private static final Object[] STATUSES = {
         PaymentStatus.PAID, Constants.STATUS_UNPAID, PaymentStatus.FAILED, PaymentStatus.REFUNDED
     };
-    private static final String NONE = "-";
 
     private final AppServices services;
     private final DateField fromField = addDateFilter(Constants.FIELD_FROM);
@@ -84,9 +83,10 @@ public class PaymentRecordsPanel extends BaseTablePanel { // OOP: inheritance
             if (classSession == null || !inRange) {
                 continue; // without its class the fee is unknown
             }
-            String[] row = {NONE, services.getUserService().getName(booking.getStudentId()),
+            String[] row = {Constants.NONE, services.getUserService().getName(booking.getStudentId()),
                 services.getBookingService().getClassTitle(booking.getId()),
-                MoneyUtil.formatMoney(classSession.getFee()), NONE, DateUtil.formatDate(date), Constants.STATUS_UNPAID};
+                MoneyUtil.formatMoney(classSession.getFee()), Constants.NONE, DateUtil.formatDate(date),
+                Constants.STATUS_UNPAID};
             if (booking.matches(keyword) || rowContains(row, keyword)) {
                 rows.add(row);
             }

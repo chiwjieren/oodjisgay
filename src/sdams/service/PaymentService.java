@@ -57,6 +57,17 @@ public class PaymentService extends BaseService<Payment> { // OOP: inheritance
                 LocalDate.now(), PaymentStatus.FAILED));
     }
 
+    /** Returns the booking's newest payment, or null if nobody has tried to pay yet. */
+    public Payment findLatest(String bookingId) throws SdamsException {
+        Payment latest = null;
+        for (Payment payment : getAll()) {
+            if (payment.getBookingId().equals(bookingId)) {
+                latest = payment; // new payments are added at the end of the file
+            }
+        }
+        return latest;
+    }
+
     /** Returns true if the booking has a PAID payment. */
     public boolean isPaid(String bookingId) throws SdamsException {
         for (Payment payment : getAll()) {

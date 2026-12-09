@@ -79,9 +79,9 @@ Books and pays for classes.
 - **Book Classes:** browse upcoming classes, filtered by discipline and date, and book one.
 - **My Bookings:** see their bookings, reschedule one to another class of the same
   discipline, or cancel it (a paid booking is refunded).
-- **Payments:** pay for a booked class (cash, card, online banking or e-wallet) after a
-  confirmation, and see their payment history. Card, online banking and e-wallet can be paid
-  online with a QR code (see "Online payment").
+- **Payments:** see every booking with its payment status. Select one and click Pay (or double-click
+  it) to pay by cash, card, online banking or e-wallet. A failed payment can be tried again, and a
+  paid one shows when and how it was paid. Online payment uses a QR code (see "Online payment").
 - **Rate Instructor:** rate the instructor (1 to 5 with a comment) of a class they attended.
 - Dashboard: upcoming classes, unpaid bookings, classes attended.
 
@@ -142,7 +142,8 @@ Optional. No real money is used. It uses Java's built-in `HttpClient`, no librar
 
 1. Create a free Stripe account and copy the **test** secret key (it starts with `sk_test_`).
 2. Put the key on the first line of `stripe-key.txt` in the project folder. Git ignores this file.
-3. Log in as a student, open Payments, choose Card, Online banking or E-wallet, and click Pay now.
+3. Log in as a student, open Payments, select a booking and click Pay. Choose Card,
+   Online banking or E-wallet, and click Pay now.
 4. Scan the QR code, or click Open in browser. For a card, use Stripe's test card
    `4242 4242 4242 4242` with any future date and any CVC.
 

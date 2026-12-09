@@ -3,6 +3,8 @@ package sdams.view.common;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.List;
 import javax.swing.Box;
 import javax.swing.JButton;
@@ -117,7 +119,7 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         summaryBar.add(card);
     }
 
-    /** Puts a form card (e.g. "Make a payment") on the left of the table. */
+    /** Puts a form card (e.g. "Give a rating") on the left of the table. */
     protected void addSidePanel(JComponent sidePanel) {
         JPanel holder = new JPanel(new BorderLayout());
         holder.setOpaque(false);
@@ -135,6 +137,18 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
     protected JButton addButton(JButton button) {
         buttonBar.add(button);
         return button;
+    }
+
+    /** Runs the action when a row is double-clicked. */
+    protected void onDoubleClick(Runnable action) {
+        table.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2 && table.rowAtPoint(e.getPoint()) >= 0) {
+                    action.run();
+                }
+            }
+        });
     }
 
     /** Returns true if any cell of the row contains the lower-case keyword. */
