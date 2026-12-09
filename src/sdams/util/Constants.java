@@ -168,7 +168,7 @@ public final class Constants { // OOP: final class, static final fields
     public static final String MSG_BOOKED = "Class booked. You can pay for it on the Payments screen.";
     public static final String MSG_PAID = "Payment saved.";
     public static final String MSG_PAY_FAILED =
-            "The payment was not completed. Select the booking and click Pay to try again.";
+            "The payment was not completed. Double-click the booking to try again.";
     public static final String MSG_YOU_PAID = "You have already paid %s by %s on %s.";
     public static final String MSG_YOU_WERE_REFUNDED =
             "This booking was cancelled and refunded: %s, paid by %s on %s.";

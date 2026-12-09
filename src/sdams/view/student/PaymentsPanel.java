@@ -17,7 +17,6 @@ import sdams.util.DateUtil;
 import sdams.util.MoneyUtil;
 import sdams.view.common.BaseTablePanel;
 import sdams.view.common.DateField;
-import sdams.view.common.Theme;
 import sdams.view.common.UiHelper;
 
 /**
@@ -39,10 +38,9 @@ public class PaymentsPanel extends BaseTablePanel { // OOP: inheritance
 
     /** Builds the payment list for one student. */
     public PaymentsPanel(AppServices services, String studentId) {
-        super("Payments", COLUMNS, "bookings");
+        super("Payments", COLUMNS, "bookings. Double-click one to pay."); // shown under the table
         this.services = services;
         this.studentId = studentId;
-        addButton(Theme.primaryButton("Pay")).addActionListener(e -> openPayment());
         onDoubleClick(() -> openPayment());
     }
 
