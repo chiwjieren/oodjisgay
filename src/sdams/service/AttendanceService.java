@@ -90,6 +90,17 @@ public class AttendanceService extends BaseService<AttendanceRecord> { // OOP: i
         return false;
     }
 
+    /** Returns every attendance record of one student. */
+    public List<AttendanceRecord> getByStudent(String studentId) throws SdamsException {
+        List<AttendanceRecord> results = new ArrayList<>();
+        for (AttendanceRecord record : getAll()) {
+            if (record.getStudentId().equals(studentId)) {
+                results.add(record);
+            }
+        }
+        return results;
+    }
+
     /** Returns the totals for each student. */
     public List<AttendanceSummary> getTotalsByStudent() throws SdamsException {
         return summarise(true);

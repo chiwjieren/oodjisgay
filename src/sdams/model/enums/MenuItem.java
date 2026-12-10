@@ -17,6 +17,7 @@ public enum MenuItem {
     MY_BOOKINGS("My Bookings"),
     PAYMENTS("Payments"),
     RATE_INSTRUCTOR("Rate Instructor"),
+    MY_ATTENDANCE("My Attendance"),
     MY_CLASSES("My Classes"),
     REPORT_PROBLEMS("Facility Problems"),
     MY_RATINGS("My Ratings"),

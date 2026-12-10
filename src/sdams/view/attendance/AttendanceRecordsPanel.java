@@ -39,6 +39,7 @@ public class AttendanceRecordsPanel extends BaseTablePanel { // OOP: inheritance
         this.services = services;
         this.officerId = officerId;
         addButton(Theme.plainButton(Constants.BUTTON_EDIT)).addActionListener(e -> editRecord());
+        addPrintButton();
     }
 
     @Override

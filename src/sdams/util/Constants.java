@@ -113,6 +113,10 @@ public final class Constants { // OOP: final class, static final fields
 
     // Buttons used on several screens
     public static final String BUTTON_CLEAR = "Clear";
+    public static final String BUTTON_PRINT = "Print";
+    public static final String BUTTON_APPLY = "Apply";
+    public static final String PRINT_FOOTER = "Page {0}"; // {0} becomes the page number
+    public static final String PERCENT_SIGN = "%";
     public static final String BUTTON_EDIT = "Edit";
     public static final String BUTTON_DELETE = "Delete";
     public static final String BUTTON_EXPORT = "Export to Excel";
@@ -202,6 +206,9 @@ public final class Constants { // OOP: final class, static final fields
     public static final String MSG_EXPORTED = "Saved to %s";
     public static final String MSG_SAVE_FAILED = "Could not save %s.";
     public static final String MSG_NOTHING_TO_EXPORT = "There are no rows to export.";
+    public static final String MSG_NOTHING_TO_PRINT = "There are no rows to print.";
+    public static final String MSG_PRINT_FAILED =
+            "The page could not be printed. Check the printer and try again.";
     public static final String MSG_ATTENDANCE_SAVED = "Attendance saved.";
     public static final String MSG_NO_BOOKINGS = "This class has no booked students.";
     public static final String MSG_CONFIRM_CANCEL_BOOKING = "Cancel this booking?\nIf it is paid, "

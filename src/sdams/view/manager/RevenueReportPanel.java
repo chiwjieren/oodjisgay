@@ -6,6 +6,7 @@ import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JTextField;
 import sdams.exception.SdamsException;
@@ -58,8 +59,11 @@ public class RevenueReportPanel extends BaseTablePanel { // OOP: inheritance
         addFilter(Constants.FIELD_VIEW, viewBox);
         addFilter(Constants.FIELD_MONTH, monthBox);
         addFilter(Constants.FIELD_YEAR, yearField);
-        addButton(Theme.primaryButton("Apply filter")).addActionListener(e -> applyFilter());
+        JButton applyButton = Theme.primaryButton(Constants.BUTTON_APPLY);
+        applyButton.addActionListener(e -> applyFilter());
+        addFilter(" ", applyButton); // next to the filters it applies; the empty label keeps it level
         addButton(Theme.plainButton(Constants.BUTTON_EXPORT)).addActionListener(e -> exportCsv());
+        addPrintButton();
         viewBox.addActionListener(e -> monthBox.setEnabled(MONTHLY.equals(viewBox.getSelectedItem())));
         addSummaryCard(registrationsCard);
         addSummaryCard(revenueCard);

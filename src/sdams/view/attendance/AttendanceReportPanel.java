@@ -49,6 +49,7 @@ public class AttendanceReportPanel extends BaseTablePanel { // OOP: inheritance
         addSummaryCard(lowCard);
         setCellRenderer(new WarningRowRenderer(WARNING_COLUMN, LOW_ATTENDANCE)); // EXTRA: low attendance in red
         addButton(Theme.plainButton(Constants.BUTTON_EXPORT)).addActionListener(e -> exportCsv());
+        addPrintButton();
     }
 
     @Override

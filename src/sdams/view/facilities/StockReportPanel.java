@@ -25,12 +25,13 @@ public class StockReportPanel extends BaseTablePanel { // OOP: inheritance
     private final SummaryCard itemsCard = new SummaryCard("Equipment items");
     private final SummaryCard lowStockCard = new SummaryCard("Low stock items");
 
-    /** Builds the report. It is read-only, so it has no buttons. */
+    /** Builds the report. It is read-only, so it only has a Print button. */
     public StockReportPanel(EquipmentService equipmentService) {
         super("Equipment Stock Report", COLUMNS, "items");
         this.equipmentService = equipmentService;
         addSummaryCard(itemsCard);
         addSummaryCard(lowStockCard);
+        addPrintButton();
         setCellRenderer(new WarningRowRenderer(LEVEL_COLUMN, LOW_STOCK)); // EXTRA: low-stock rows in red
     }
 

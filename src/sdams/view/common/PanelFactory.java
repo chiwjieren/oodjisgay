@@ -25,6 +25,7 @@ import sdams.view.manager.ManagerDashboard;
 import sdams.view.manager.RevenueReportPanel;
 import sdams.view.manager.StaffReportPanel;
 import sdams.view.student.BookClassesPanel;
+import sdams.view.student.MyAttendancePanel;
 import sdams.view.student.MyBookingsPanel;
 import sdams.view.student.StudentDashboard;
 import sdams.view.student.PaymentsPanel;
@@ -69,6 +70,8 @@ public class PanelFactory {
                 return new BookClassesPanel(services, user.getId());
             case MY_BOOKINGS:
                 return new MyBookingsPanel(services, user.getId());
+            case MY_ATTENDANCE:
+                return new MyAttendancePanel(services, user.getId());
             case PAYMENTS:
                 return new PaymentsPanel(services, user.getId());
             case RATE_INSTRUCTOR:

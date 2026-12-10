@@ -27,6 +27,6 @@ public class Student extends User { // OOP: inheritance
     @Override
     public List<MenuItem> getMenuItems() {
         return List.of(MenuItem.DASHBOARD, MenuItem.BOOK_CLASSES, MenuItem.MY_BOOKINGS,
-                MenuItem.PAYMENTS, MenuItem.RATE_INSTRUCTOR);
+                MenuItem.MY_ATTENDANCE, MenuItem.PAYMENTS, MenuItem.RATE_INSTRUCTOR);
     }
 }

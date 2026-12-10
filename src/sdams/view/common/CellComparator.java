@@ -3,6 +3,7 @@ package sdams.view.common;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.Comparator;
+import sdams.util.Constants;
 import sdams.util.DateUtil;
 
 /**
@@ -14,7 +15,6 @@ import sdams.util.DateUtil;
 public class CellComparator implements Comparator<String> { // OOP: interface - Swing's sorter calls compare()
 
     private static final String MONEY_PREFIX = "RM ";
-    private static final String PERCENT_SIGN = "%";
     private static final String THOUSANDS_SEPARATOR = ",";
 
     @Override
@@ -43,7 +43,8 @@ public class CellComparator implements Comparator<String> { // OOP: interface - 
 
     // Returns the number for text like "12", "RM 1,200.00" or "67%", or null if it is not a number
     private Double toNumber(String text) {
-        String clean = text.replace(MONEY_PREFIX, "").replace(PERCENT_SIGN, "").replace(THOUSANDS_SEPARATOR, "");
+        String clean = text.replace(MONEY_PREFIX, "").replace(Constants.PERCENT_SIGN, "")
+               .replace(THOUSANDS_SEPARATOR, "");
         try {
             return Double.valueOf(clean.trim());
         } catch (NumberFormatException e) {

@@ -82,6 +82,8 @@ Books and pays for classes.
 - **Payments:** see every booking with its payment status. Double-click one to
   pay by cash, card, online banking or e-wallet. A failed payment can be tried again, and a
   paid one shows when and how it was paid. Online payment uses a QR code (see "Online payment").
+- **My Attendance:** see their own attendance for each class (present, absent or late) with
+  totals and an attendance percentage.
 - **Rate Instructor:** rate the instructor (1 to 5 with a comment) of a class they attended, and
   see every instructor's overall score from all students.
 - Dashboard: upcoming classes, unpaid bookings, classes attended.
@@ -116,6 +118,8 @@ Beyond the features the assignment asks for:
 - A student can't book two classes at the same time
 - An instructor can't teach two classes at once, and a room can't hold two classes at once
 - Attendance report and revenue report export to CSV (opens in Excel)
+- Print button on every report and record list, using Java's own printing (Microsoft Print to PDF
+  also saves a PDF)
 - Low-stock items highlighted in red
 - Low-attendance warning (under 80%) in the attendance report
 - Average instructor rating with stars, e.g. `4.5 ★★★★☆`

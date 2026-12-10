@@ -41,6 +41,7 @@ public class PaymentRecordsPanel extends BaseTablePanel { // OOP: inheritance
     public PaymentRecordsPanel(AppServices services) {
         super("Payment Records", COLUMNS, "records");
         this.services = services;
+        addPrintButton();
     }
 
     // Checked once when a date is entered; an empty table follows until the range is fixed

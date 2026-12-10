@@ -29,7 +29,7 @@ public class StaffReportPanel extends BaseTablePanel { // OOP: inheritance
     private final JComboBox<String> roleFilter = addComboFilter(Constants.FIELD_ROLE, REPORT_ROLES);
     private final SummaryCard[] cards = new SummaryCard[REPORT_ROLES.length]; // same order as REPORT_ROLES
 
-    /** Builds the report. It is read-only, so it has no buttons. */
+    /** Builds the report. It is read-only, so it only has a Print button. */
     public StaffReportPanel(AppServices services) {
         super("Staff Report", COLUMNS, "staff");
         this.services = services;
@@ -37,6 +37,7 @@ public class StaffReportPanel extends BaseTablePanel { // OOP: inheritance
             cards[i] = new SummaryCard(CARD_LABELS[i]);
             addSummaryCard(cards[i]);
         }
+        addPrintButton();
     }
 
     // The cards count the rows that are shown, so they follow the filters

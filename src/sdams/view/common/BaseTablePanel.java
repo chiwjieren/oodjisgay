@@ -35,11 +35,13 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
     private final JPanel bottom = new JPanel(new BorderLayout(0, Theme.GAP));
     private final JLabel countLabel = new JLabel();
     private final String itemName;
+    private final String title;
 
     /** Builds the layout. itemName is used in "Showing 5 students". */
     protected BaseTablePanel(String title, String[] columnNames, String itemName) {
         super(new BorderLayout(Theme.GAP, Theme.GAP));
         this.itemName = itemName;
+        this.title = title;
         UiHelper.pagePadding(this);
 
         tableModel = new ReadOnlyTableModel(columnNames); // editing is done in dialogs
@@ -143,6 +145,12 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
     protected JButton addButton(JButton button) {
         buttonBar.add(button);
         return button;
+    }
+
+    /** Adds a Print button that prints the table as it is shown, with the screen title on top. */
+    protected void addPrintButton() {
+        JButton printButton = addButton(Theme.plainButton(Constants.BUTTON_PRINT));
+        printButton.addActionListener(e -> TablePrinter.print(this, table, title));
     }
 
     /** Runs the action when a row is double-clicked. */
