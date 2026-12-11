@@ -120,7 +120,7 @@ public class AttendanceService extends BaseService<AttendanceRecord> { // OOP: i
                 key = record.getStudentId();
             }
             if (!totals.containsKey(key)) {
-                totals.put(key, new AttendanceSummary(getGroupName(key, byStudent)));
+                totals.put(key, new AttendanceSummary(key, getGroupName(key, byStudent)));
             }
             totals.get(key).add(record.getStatus());
         }

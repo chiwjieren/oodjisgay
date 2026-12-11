@@ -6,11 +6,13 @@ import javax.swing.JComboBox;
 import sdams.exception.SdamsException;
 import sdams.model.AttendanceSummary;
 import sdams.service.AttendanceService;
+import sdams.service.UserService;
 import sdams.util.Constants;
 import sdams.view.common.BaseTablePanel;
 import sdams.view.common.CsvSaveDialog;
 import sdams.view.common.SummaryCard;
 import sdams.view.common.Theme;
+import sdams.view.common.UiHelper;
 import sdams.view.common.WarningRowRenderer;
 
 /**
@@ -30,6 +32,7 @@ public class AttendanceReportPanel extends BaseTablePanel { // OOP: inheritance
     private static final String FILE_PREFIX = "attendance-by-";
 
     private final AttendanceService attendanceService;
+    private final UserService userService;
     private final JComboBox<String> groupBox = new JComboBox<>(new String[] {BY_STUDENT, BY_CLASS});
     private final SummaryCard attendedCard = new SummaryCard("Total attended");
     private final SummaryCard absentCard = new SummaryCard("Total absent");
@@ -38,9 +41,10 @@ public class AttendanceReportPanel extends BaseTablePanel { // OOP: inheritance
     private final List<AttendanceSummary> shownSummaries = new ArrayList<>(); // what the table shows now
 
     /** Builds the report screen with its Export button. */
-    public AttendanceReportPanel(AttendanceService attendanceService) {
+    public AttendanceReportPanel(AttendanceService attendanceService, UserService userService) {
         super("Attendance Report", COLUMNS, "rows");
         this.attendanceService = attendanceService;
+        this.userService = userService;
         addFilter(Constants.FIELD_SUMMARISE_BY, groupBox);
         groupBox.addActionListener(e -> reloadTable());
         addSummaryCard(attendedCard);
@@ -50,6 +54,7 @@ public class AttendanceReportPanel extends BaseTablePanel { // OOP: inheritance
         setCellRenderer(new WarningRowRenderer(WARNING_COLUMN, LOW_ATTENDANCE)); // EXTRA: low attendance in red
         addButton(Theme.plainButton(Constants.BUTTON_EXPORT)).addActionListener(e -> exportCsv());
         addPrintButton();
+        addButton(Theme.plainButton("Send warning email")).addActionListener(e -> sendWarning());
     }
 
     @Override
@@ -105,6 +110,28 @@ public class AttendanceReportPanel extends BaseTablePanel { // OOP: inheritance
             return attendanceService.getTotalsByClass();
         }
         return attendanceService.getTotalsByStudent();
+    }
+
+    // EXTRA: low-attendance warning email - only for a student under the limit
+    private void sendWarning() {
+        if (!isByStudent()) {
+            UiHelper.showError(this, Constants.MSG_WARNING_BY_STUDENT);
+            return;
+        }
+        int index = getSelectedRowIndex();
+        if (index < 0) {
+            return;
+        }
+        AttendanceSummary summary = shownSummaries.get(index); // same order as the table's rows
+        if (!summary.isLowAttendance()) {
+            UiHelper.showError(this, Constants.MSG_NOT_LOW_ATTENDANCE);
+            return;
+        }
+        try {
+            WarningEmail.open(this, userService.findById(summary.getKey()), summary);
+        } catch (SdamsException e) {
+            UiHelper.showError(this, e.getMessage());
+        }
     }
 
     // EXTRA: attendance report CSV export - saves the same rows the table shows

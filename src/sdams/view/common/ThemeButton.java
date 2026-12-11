@@ -15,7 +15,7 @@ import javax.swing.JButton;
 public class ThemeButton extends JButton { // OOP: inheritance - a JButton that only looks different
 
     private final Color border;
-    private final Color hover;
+    private Color hover;
 
     /** Creates the button with its normal, text, border and mouse-over colours. */
     public ThemeButton(String text, Color background, Color foreground, Color border, Color hover) {
@@ -34,11 +34,18 @@ public class ThemeButton extends JButton { // OOP: inheritance - a JButton that 
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
+    /** Changes the mouse-over colour, e.g. for the selected sidebar item. */
+    public void setHoverColor(Color hover) {
+        this.hover = hover;
+    }
+
     // OOP: overriding - draw our background, then let JButton draw the text
     @Override
     protected void paintComponent(Graphics graphics) {
         Color fill = getBackground();
-        if (getModel().isRollover()) {
+        if (getModel().isPressed()) {
+            fill = hover.darker(); // a darker shade while the mouse button is held down
+        } else if (getModel().isRollover()) {
             fill = hover;
         }
         Color line = border;

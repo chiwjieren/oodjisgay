@@ -27,6 +27,7 @@ public final class Theme {
     public static final Color BACKGROUND = new Color(240, 240, 242);
     public static final Color SURFACE = Color.WHITE;
     public static final Color STRIPE = new Color(248, 248, 249);
+    public static final Color HOVER_ROW = new Color(200, 28, 38, 22); // a see-through red wash under the mouse
     public static final Color BORDER = new Color(208, 207, 212);
     public static final Color TEXT = INK;
     public static final Color MUTED_TEXT = new Color(98, 96, 104);
@@ -53,6 +54,7 @@ public final class Theme {
     public static final int TABLE_ROW_HEIGHT = 36;
     public static final int CELL_PADDING = 8;
     public static final int CORNER = 8;
+    public static final int FOCUS_LINE = 2; // a selected field gets a thicker border
     public static final int SEARCH_COLUMNS = 18;
     public static final int SIDE_PANEL_WIDTH = 280;
     public static final int FIELD_HEIGHT = 36;
@@ -117,11 +119,11 @@ public final class Theme {
         for (Object key : new ArrayList<>(defaults.keySet())) {
             String name = key.toString();
             if (name.startsWith(prefix) && name.endsWith(suffix)) {
-                Color line = border;
+                FlatPainter painter = new FlatPainter(fill, border, corner);
                 if (name.contains("Focused")) {
-                    line = INK; // not red, or it would look like an error
+                    painter = new FlatPainter(fill, INK, corner, FOCUS_LINE); // black, or it would look like an error
                 }
-                defaults.put(key, new FlatPainter(fill, line, corner));
+                defaults.put(key, painter);
             }
         }
     }
@@ -148,7 +150,7 @@ public final class Theme {
     }
 
     /** Button on a black background: the sidebar and Logout. */
-    public static JButton darkButton(String text) {
+    public static ThemeButton darkButton(String text) {
         return new ThemeButton(text, INK, SURFACE, INK, INK_LIGHT);
     }
 }

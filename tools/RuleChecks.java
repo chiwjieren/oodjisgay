@@ -6,6 +6,9 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import sdams.exception.SdamsException;
+import sdams.model.AttendanceSummary;
+import sdams.model.User;
+import sdams.view.attendance.WarningEmail;
 import sdams.service.AppServices;
 import sdams.util.Constants;
 import sdams.util.FileHandler;
@@ -33,11 +36,28 @@ public class RuleChecks {
         new WorkflowChecks(checks, services, folder).runAll();
         new ClassRuleChecks(checks, services).runAll();
         new OnlinePaymentChecks(checks, services, gateway).runAll();
+        checks.runWarningEmailCheck(services);
         System.out.println();
         System.out.println(checks.passed + " passed, " + checks.failed + " failed");
         if (checks.failed > 0) {
             System.exit(1); // lets test.bat / test.sh report a failure
         }
+    }
+
+    // The email app itself can't be tested, so check the link it is given
+    private void runWarningEmailCheck(AppServices services) throws SdamsException {
+        System.out.println("-- Warning email --");
+        for (AttendanceSummary summary : services.getAttendanceService().getTotalsByStudent()) {
+            if (summary.isLowAttendance()) {
+                User student = services.getUserService().findById(summary.getKey());
+                String link = WarningEmail.buildLink(student, summary);
+                check("Warning email to " + student.getUsername() + " has the address, subject and percentage",
+                        link.startsWith("mailto:" + student.getEmail() + "?subject=Attendance%20warning")
+                        && link.contains(summary.getAttendancePercent() + "%25") && !link.contains("+"));
+                return;
+            }
+        }
+        check("Sample data has a low-attendance student", false);
     }
 
     /** Records a check whose result is true when it passed. */

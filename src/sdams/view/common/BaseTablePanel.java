@@ -3,8 +3,6 @@ package sdams.view.common;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.util.List;
 import javax.swing.Box;
 import javax.swing.JButton;
@@ -91,6 +89,7 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
                 tableModel.addRow(row);
             }
             countLabel.setText(String.format(Constants.SHOWING_FORMAT, rows.size(), itemName));
+            table.setEmptyText(String.format(Constants.MSG_NO_ROWS, itemName));
         } catch (SdamsException e) {
             UiHelper.showError(this, e.getMessage());
         }
@@ -153,16 +152,9 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
         printButton.addActionListener(e -> TablePrinter.print(this, table, title));
     }
 
-    /** Runs the action when a row is double-clicked. */
+    /** Runs the action when a row is double-clicked, or when Enter is pressed on it. */
     protected void onDoubleClick(Runnable action) {
-        table.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() == 2 && table.rowAtPoint(e.getPoint()) >= 0) {
-                    action.run();
-                }
-            }
-        });
+        table.onOpenRow(action);
     }
 
     /** Returns true if any cell of the row contains the lower-case keyword. */
@@ -177,14 +169,21 @@ public abstract class BaseTablePanel extends JPanel implements Refreshable { // 
 
     /** Returns the ID (first column) of the selected row, or null if nothing is selected. */
     protected String getSelectedId() {
+        int modelRow = getSelectedRowIndex();
+        if (modelRow < 0) {
+            return null;
+        }
+        return (String) tableModel.getValueAt(modelRow, 0);
+    }
+
+    /** Returns the selected row's place in the list loadRows() gave, or -1 (with a message) if none. */
+    protected int getSelectedRowIndex() {
         int viewRow = table.getSelectedRow();
         if (viewRow < 0) {
             UiHelper.showError(this, Constants.MSG_SELECT_ROW);
-            return null;
+            return -1;
         }
-        // The table may be sorted, so convert to the model's row number
-        int modelRow = table.convertRowIndexToModel(viewRow);
-        return (String) tableModel.getValueAt(modelRow, 0);
+        return table.convertRowIndexToModel(viewRow); // the table may be sorted
     }
 
     private JPanel buildBottom() {

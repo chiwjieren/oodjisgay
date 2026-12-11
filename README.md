@@ -118,6 +118,10 @@ Beyond the features the assignment asks for:
 - A student can't book two classes at the same time
 - An instructor can't teach two classes at once, and a room can't hold two classes at once
 - Attendance report and revenue report export to CSV (opens in Excel)
+- Send a low-attendance warning email from the attendance report: it opens your email app with
+  the letter written and addressed to the student
+- Tables shade the row under the mouse and say when they are empty; Enter saves a form and
+  Escape closes it
 - Print button on every report and record list, using Java's own printing (Microsoft Print to PDF
   also saves a PDF)
 - Low-stock items highlighted in red

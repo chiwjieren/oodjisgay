@@ -81,7 +81,7 @@ public class PanelFactory {
             case ATTENDANCE_RECORDS:
                 return new AttendanceRecordsPanel(services, user.getId());
             case ATTENDANCE_REPORT:
-                return new AttendanceReportPanel(services.getAttendanceService());
+                return new AttendanceReportPanel(services.getAttendanceService(), services.getUserService());
             case EQUIPMENT_INVENTORY:
                 return new EquipmentPanel(services.getEquipmentService());
             case MANAGE_PROBLEMS:

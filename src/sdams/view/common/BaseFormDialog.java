@@ -93,6 +93,8 @@ public abstract class BaseFormDialog { // OOP: abstract class
         JButton cancelButton = Theme.plainButton("Cancel");
         JButton saveButton = Theme.primaryButton(getSaveText());
         cancelButton.addActionListener(e -> dialog.dispose());
+        dialog.getRootPane().setDefaultButton(saveButton); // Enter saves
+        UiHelper.closeOnEscape(dialog);
         saveButton.addActionListener(e -> save());
         buttons.add(cancelButton);
         buttons.add(saveButton);

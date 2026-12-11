@@ -13,13 +13,15 @@ import sdams.util.Constants;
 public class AttendanceSummary implements Reportable { // OOP: interface - it can be exported to CSV
 
 
+    private final String key;
     private final String name;
     private int present;
     private int absent;
     private int late;
 
-    /** Starts with all totals at 0. name is the student's name or the class title. */
-    public AttendanceSummary(String name) {
+    /** Starts with all totals at 0. key is the student or class ID; name is shown. */
+    public AttendanceSummary(String key, String name) {
+        this.key = key;
         this.name = name;
     }
 
@@ -65,6 +67,11 @@ public class AttendanceSummary implements Reportable { // OOP: interface - it ca
     /** Returns the student's name or the class title. */
     public String getName() {
         return name;
+    }
+
+    /** Returns the student or class ID. */
+    public String getKey() {
+        return key;
     }
 
     /** Returns how many times the student came (PRESENT or LATE). */

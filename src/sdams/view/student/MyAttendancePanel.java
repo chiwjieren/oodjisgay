@@ -47,7 +47,7 @@ public class MyAttendancePanel extends BaseTablePanel { // OOP: inheritance
     // The cards count every record; the filters only change the table
     @Override
     protected List<String[]> loadRows(String keyword) throws SdamsException {
-        AttendanceSummary totals = new AttendanceSummary(studentId); // reused from the attendance report
+        AttendanceSummary totals = new AttendanceSummary(studentId, studentId); // reused from the attendance report
         List<String[]> rows = new ArrayList<>();
         for (AttendanceRecord record : services.getAttendanceService().getByStudent(studentId)) {
             totals.add(record.getStatus());

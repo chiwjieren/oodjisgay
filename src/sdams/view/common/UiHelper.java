@@ -4,6 +4,9 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Window;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
+import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComponent;
@@ -11,6 +14,8 @@ import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JRootPane;
+import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.plaf.basic.BasicHTML;
 import javax.swing.text.View;
@@ -21,6 +26,8 @@ import javax.swing.text.View;
  * @author Player H
  */
 public final class UiHelper {
+
+    private static final String CLOSE = "close";
 
     private UiHelper() {
     }
@@ -139,5 +146,18 @@ public final class UiHelper {
         content.add(holder, BorderLayout.CENTER);
         content.add(button, BorderLayout.SOUTH);
         return card(content);
+    }
+
+    /** Lets the Escape key close a dialog, like its Cancel button. */
+    public static void closeOnEscape(JDialog dialog) {
+        JRootPane root = dialog.getRootPane();
+        KeyStroke escape = KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0);
+        root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(escape, CLOSE);
+        root.getActionMap().put(CLOSE, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                dialog.dispose();
+            }
+        });
     }
 }

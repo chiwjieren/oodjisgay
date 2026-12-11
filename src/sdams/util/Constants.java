@@ -206,6 +206,19 @@ public final class Constants { // OOP: final class, static final fields
     public static final String MSG_EXPORTED = "Saved to %s";
     public static final String MSG_SAVE_FAILED = "Could not save %s.";
     public static final String MSG_NOTHING_TO_EXPORT = "There are no rows to export.";
+    public static final String MSG_EMPTY_TABLE = "Nothing to show yet.";
+    public static final String MSG_NO_ROWS = "No %s to show."; // e.g. "No bookings to show."
+    public static final String MSG_NO_EMAIL_APP = "No email app is set up on this computer.";
+    public static final String MSG_WARNING_BY_STUDENT = "Choose Summarise by: Student to send a warning.";
+    public static final String MSG_NOT_LOW_ATTENDANCE =
+            "This student's attendance is not below " + LOW_ATTENDANCE_PERCENT + "%, so no warning is needed.";
+    public static final String WARNING_SUBJECT = "Attendance warning - Self Defence Academy";
+    public static final String WARNING_LETTER = "Dear %s,\n\n"
+            + "Your class attendance is %d%%, below the academy's minimum of %d%%.\n"
+            + "You attended %d of your %d classes (%d of them late) and missed %d.\n\n"
+            + "Please attend your booked classes. If something is stopping you, reply to this email "
+            + "and we will help.\n\n"
+            + "Attendance Officer\nSelf Defence Academy";
     public static final String MSG_NOTHING_TO_PRINT = "There are no rows to print.";
     public static final String MSG_PRINT_FAILED =
             "The page could not be printed. Check the printer and try again.";

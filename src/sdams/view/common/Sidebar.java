@@ -7,7 +7,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import sdams.model.enums.MenuItem;
@@ -19,7 +18,7 @@ import sdams.model.enums.MenuItem;
  */
 public class Sidebar extends JPanel {
 
-    private final Map<MenuItem, JButton> buttons = new EnumMap<>(MenuItem.class);
+    private final Map<MenuItem, ThemeButton> buttons = new EnumMap<>(MenuItem.class);
     private final MainFrame mainFrame;
 
     /** Builds one button per menu item. */
@@ -41,22 +40,24 @@ public class Sidebar extends JPanel {
 
     /** Highlights the selected item. */
     public void setSelected(MenuItem selected) {
-        for (Map.Entry<MenuItem, JButton> entry : buttons.entrySet()) {
-            JButton button = entry.getValue();
+        for (Map.Entry<MenuItem, ThemeButton> entry : buttons.entrySet()) {
+            ThemeButton button = entry.getValue();
             if (entry.getKey() == selected) {
                 button.setBackground(Theme.RED);
+                button.setHoverColor(Theme.RED); // stays red under the mouse
                 button.setForeground(Theme.SURFACE);
                 button.setIcon(new BeltIcon(Theme.SURFACE)); // the current page wears the belt
             } else {
                 button.setBackground(Theme.INK);
+                button.setHoverColor(Theme.INK_LIGHT);
                 button.setForeground(Theme.MUTED_ON_INK);
                 button.setIcon(null);
             }
         }
     }
 
-    private JButton makeButton(MenuItem item) {
-        JButton button = Theme.darkButton(item.getDisplayName());
+    private ThemeButton makeButton(MenuItem item) {
+        ThemeButton button = Theme.darkButton(item.getDisplayName());
         button.setIconTextGap(Theme.CELL_PADDING);
         button.setHorizontalAlignment(SwingConstants.LEFT);
         button.setBorder(BorderFactory.createEmptyBorder(Theme.GAP, Theme.GAP, Theme.GAP, Theme.GAP));
